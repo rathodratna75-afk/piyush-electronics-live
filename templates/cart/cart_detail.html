@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Shopping Cart | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 fw-bold text-white mb-4"><i class="bi bi-cart3 text-info me-2"></i>Shopping Cart ({{ totals.item_count }} item{{ totals.item_count|pluralize }})</h1>
+
+  {% if items %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="pe-card p-3 p-md-4">
+        {% for item in items %}
+        <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25 flex-wrap flex-sm-nowrap">
+          <a href="{{ item.product.get_absolute_url }}">
+            <img src="{% if item.product.display_image_url %}{{ item.product.display_image_url }}{% else %}{% static 'img/showcase-boards.jpg' %}{% endif %}"
+                 style="width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--pe-border);" alt="{{ item.product.name }}">
+          </a>
+          <div class="flex-grow-1 min-w-0">
+            <a href="{{ item.product.get_absolute_url }}" class="fw-semibold text-white d-block text-truncate">{{ item.product.name }}</a>
+            <div class="small text-secondary">SKU: {{ item.product.sku }} • Stock: {{ item.product.stock_qty }}</div>
+            <div class="small text-info fw-bold mt-1">₹{{ item.unit_price|floatformat:2 }} each</div>
+          </div>
+          <form action="{% url 'cart:update' item.id %}" method="post" class="d-flex align-items-center">
+            {% csrf_token %}
+            <div class="input-group input-group-sm" style="width:112px;">
+              <button type="button" class="btn btn-outline-secondary js-qty-btn" data-target="qty-{{ item.id }}" data-step="-1" data-auto-submit="1">−</button>
+              <input type="number" id="qty-{{ item.id }}" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock_qty }}" class="form-control text-center" onchange="this.form.submit()">
+              <button type="button" class="btn btn-outline-secondary js-qty-btn" data-target="qty-{{ item.id }}" data-step="1" data-auto-submit="1">+</button>
+            </div>
+          </form>
+          <div class="text-end" style="min-width:92px;">
+            <div class="fw-bold text-white">₹{{ item.line_total|floatformat:2 }}</div>
+            <form action="{% url 'cart:remove' item.id %}" method="post" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-link btn-sm text-danger p-0 small text-decoration-none">Remove</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+        <div class="d-flex justify-content-between align-items-center">
+          <a href="{% url 'catalog:product_list' %}" class="btn btn-pe-outline btn-sm">← Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="pe-card p-4 mb-3">
+        <h6 class="fw-bold text-white mb-3">Apply Coupon Code</h6>
+        {% if cart.coupon %}
+          <div class="d-flex justify-content-between align-items-center p-2 rounded bg-success bg-opacity-10 border border-success border-opacity-50 small">
+            <span class="text-success fw-semibold"><i class="bi bi-tag-fill me-1"></i>{{ cart.coupon.code }} applied</span>
+            <form action="{% url 'cart:remove_coupon' %}" method="post" class="m-0">{% csrf_token %}<button class="btn btn-link btn-sm text-danger p-0">Remove</button></form>
+          </div>
+          {% if totals.coupon_error %}<div class="text-warning small mt-2">{{ totals.coupon_error }}</div>{% endif %}
+        {% else %}
+          <form action="{% url 'cart:apply_coupon' %}" method="post" class="d-flex gap-2">
+            {% csrf_token %}
+            <input type="text" name="code" class="form-control form-control-sm text-uppercase" placeholder="Enter coupon code">
+            <button type="submit" class="btn btn-pe-outline btn-sm px-3">Apply</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <div class="pe-card p-4">
+        <h5 class="fw-bold text-white mb-3">Order Summary</h5>
+        <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">Subtotal</span><span>₹{{ totals.subtotal|floatformat:2 }}</span></div>
+        {% if totals.discount > 0 %}
+          <div class="d-flex justify-content-between small mb-2 text-success"><span>Coupon Discount</span><span>−₹{{ totals.discount|floatformat:2 }}</span></div>
+        {% endif %}
+        <div class="d-flex justify-content-between small mb-2">
+          <span class="text-secondary">Shipping</span>
+          <span>{% if totals.shipping_fee == 0 %}<span class="text-success">FREE</span>{% else %}₹{{ totals.shipping_fee|floatformat:2 }}{% endif %}</span>
+        </div>
+        {% if totals.gst_enabled %}
+          <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">GST ({{ totals.gst_rate }}%)</span><span>₹{{ totals.gst_amount|floatformat:2 }}</span></div>
+        {% endif %}
+        <hr class="border-secondary border-opacity-25">
+        <div class="d-flex justify-content-between fw-bold fs-5 text-white mb-3">
+          <span>Total</span><span class="text-info">₹{{ totals.total|floatformat:2 }}</span>
+        </div>
+        {% if totals.amount_for_free_shipping > 0 %}
+          <div class="small text-warning mb-3"><i class="bi bi-truck me-1"></i>Add ₹{{ totals.amount_for_free_shipping|floatformat:0 }} more for FREE shipping!</div>
+        {% endif %}
+        <a href="{% url 'orders:checkout' %}" class="btn btn-pe-primary w-100">Proceed to Checkout →</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <div class="pe-card p-5 text-center">
+      <i class="bi bi-cart-x fs-1 text-info mb-2 d-block"></i>
+      <h4 class="text-white mb-2">Your cart is empty</h4>
+      <p class="small text-secondary mb-4">Add microcontrollers, sensors, or DIY kits to start building your order.</p>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-pe-primary">Browse Products</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

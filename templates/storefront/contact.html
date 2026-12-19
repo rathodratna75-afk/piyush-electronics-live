@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="pe-card p-4 h-100">
+        <h1 class="h3 fw-bold text-white mb-2">Contact Support</h1>
+        <p class="small text-secondary mb-4">Questions about boards, sensors, bulk orders, or order tracking? Reach out to our team.</p>
+        <div class="small mb-3"><i class="bi bi-envelope text-info me-2"></i><strong>Email:</strong> {{ site_settings.support_email|default:"Configure official business email in Admin Portal" }}</div>
+        <div class="small mb-3"><i class="bi bi-telephone-fill text-info me-2"></i><strong>Phone:</strong> {% if site_settings.support_phone %}<a href="tel:{{ site_settings.support_phone|cut:' ' }}" class="fw-semibold">{{ site_settings.support_phone }}</a>{% else %}Not published yet{% endif %}</div>
+        <div class="small mb-3"><i class="bi bi-clock text-info me-2"></i><strong>Hours:</strong> {{ site_settings.business_hours }}</div>
+        {% if site_settings.whatsapp_number %}
+          <a href="https://wa.me/{{ site_settings.whatsapp_number }}" target="_blank" rel="noopener" class="btn btn-success btn-sm mt-2"><i class="bi bi-whatsapp me-2"></i>Chat on WhatsApp</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="pe-card p-4">
+        <h5 class="fw-bold text-white mb-3">Send a Message</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Your Name *</label><input type="text" name="name" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label">Phone (Optional)</label><input type="tel" name="phone" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Subject *</label><input type="text" name="subject" class="form-control" required></div>
+            <div class="col-12"><label class="form-label">Message *</label><textarea name="message" rows="4" class="form-control" required></textarea></div>
+          </div>
+          <button type="submit" class="btn btn-pe-primary mt-3">Submit Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

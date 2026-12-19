@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Complete Payment | {{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="pe-card p-5 mx-auto" style="max-width:520px;">
+    <span class="badge bg-warning text-dark mb-3">RAZORPAY {{ razorpay_mode|upper }} MODE</span>
+    <h3 class="text-white fw-bold mb-2">Complete Your Payment</h3>
+    <p class="small text-secondary mb-3">Order <strong>{{ order.order_number }}</strong> • Amount: <strong class="text-info">₹{{ order.total_amount|floatformat:2 }}</strong></p>
+    <p class="small text-secondary mb-4">No card number, CVV, or UPI PIN is stored on our servers. Signature verification runs strictly on the backend.</p>
+
+    <button id="rzp-btn" class="btn btn-pe-primary btn-lg px-5">Pay with Razorpay</button>
+
+    <form id="rzp-verify-form" action="{% url 'orders:razorpay_verify' order.order_number %}" method="post" class="d-none">
+      {% csrf_token %}
+      <input type="hidden" name="razorpay_order_id" id="rzp_order_id">
+      <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id">
+      <input type="hidden" name="razorpay_signature" id="rzp_signature">
+    </form>
+  </div>
+</div>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById('rzp-btn').addEventListener('click', function () {
+  var options = {
+    key: "{{ razorpay_key_id|escapejs }}",
+    amount: "{{ amount_paise }}",
+    currency: "INR",
+    name: "{{ site_settings.brand_name|escapejs }}",
+    description: "Order {{ order.order_number|escapejs }}",
+    order_id: "{{ payment.razorpay_order_id|escapejs }}",
+    prefill: {
+      name: "{{ order.full_name|escapejs }}",
+      email: "{{ order.email|escapejs }}",
+      contact: "{{ order.phone|escapejs }}"
+    },
+    theme: { color: "#0ea5e9" },
+    handler: function (response) {
+      document.getElementById('rzp_order_id').value = response.razorpay_order_id;
+      document.getElementById('rzp_payment_id').value = response.razorpay_payment_id;
+      document.getElementById('rzp_signature').value = response.razorpay_signature;
+      document.getElementById('rzp-verify-form').submit();
+    }
+  };
+  new Razorpay(options).open();
+});
+</script>
+{% endblock %}

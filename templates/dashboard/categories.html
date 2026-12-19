@@ -1,0 +1,15 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold text-white mb-4">Manage Categories</h1>
+<div class="row g-4">
+  <div class="col-lg-4"><div class="pe-card p-4"><h6 class="fw-bold text-white mb-3">Add Category</h6>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-pe-primary btn-sm w-100">Create Category</button></form>
+  </div></div>
+  <div class="col-lg-8"><div class="pe-card p-3"><table class="table table-pe table-sm small mb-0">
+    <thead><tr><th>Icon</th><th>Name</th><th>Slug</th><th class="text-end">Products</th></tr></thead>
+    <tbody>{% for c in categories %}<tr><td><i class="bi {{ c.icon_class }} text-info"></i></td><td class="text-white fw-semibold">{{ c.name }}</td><td class="text-secondary">{{ c.slug }}</td><td class="text-end">{{ c.product_count }}</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+<script>document.querySelectorAll('form input, form textarea').forEach(el => el.classList.add('form-control','form-control-sm'));</script>
+{% endblock %}

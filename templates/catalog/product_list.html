@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} | {{ site_settings.brand_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'storefront:home' %}">Home</a></li>
+      <li class="breadcrumb-item active">{{ heading }}</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold text-white mb-1">{{ heading }}</h1>
+      <p class="small text-secondary mb-0">
+        Showing <strong class="text-info">{{ total_count }}</strong> product{{ total_count|pluralize }}
+        {% if filters.q %} matching "<span class="text-white">{{ filters.q }}</span>"{% endif %}
+      </p>
+    </div>
+
+    <form method="get" class="d-flex align-items-center gap-2">
+      {% for k, v in filters.items %}{% if k != 'sort' and v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+      <label for="sort-select" class="small text-secondary text-nowrap">Sort by:</label>
+      <select id="sort-select" name="sort" class="form-select form-select-sm" style="width:190px;" onchange="this.form.submit()">
+        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+        <option value="discount" {% if filters.sort == 'discount' %}selected{% endif %}>Highest Discount</option>
+        <option value="name_asc" {% if filters.sort == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
+        <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Top Rated</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="row g-4">
+    <!-- Filter Sidebar -->
+    <aside class="col-lg-3">
+      <div class="pe-card p-3 sticky-top" style="top:128px; z-index:10;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold text-white mb-0"><i class="bi bi-funnel text-info me-2"></i>Filters</h6>
+          <a href="{% url 'catalog:product_list' %}" class="small text-secondary">Reset</a>
+        </div>
+
+        <form method="get">
+          {% if filters.sort %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
+          {% if filters.tag %}<input type="hidden" name="tag" value="{{ filters.tag }}">{% endif %}
+
+          <div class="mb-3">
+            <label class="form-label">Search Keyword / SKU</label>
+            <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="ESP32, RC522, PE-01...">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-select form-select-sm">
+              <option value="">All Categories</option>
+              {% for cat in categories %}
+                <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }} ({{ cat.product_count }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Brand</label>
+            <select name="brand" class="form-select form-select-sm">
+              <option value="">All Brands</option>
+              {% for b in brands %}
+                <option value="{{ b.slug }}" {% if filters.brand == b.slug %}selected{% endif %}>{{ b.name }} ({{ b.product_count }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Price Range (₹ INR)</label>
+            <div class="d-flex gap-2">
+              <input type="number" name="min_price" value="{{ filters.min_price }}" class="form-control form-control-sm" placeholder="Min" min="0">
+              <input type="number" name="max_price" value="{{ filters.max_price }}" class="form-control form-control-sm" placeholder="Max" min="0">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Availability</label>
+            <select name="availability" class="form-select form-select-sm">
+              <option value="">Any Status</option>
+              <option value="in_stock" {% if filters.availability == 'in_stock' %}selected{% endif %}>In Stock</option>
+              <option value="low_stock" {% if filters.availability == 'low_stock' %}selected{% endif %}>Low Stock (≤ 10)</option>
+              <option value="out_of_stock" {% if filters.availability == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Minimum Discount</label>
+            <select name="discount" class="form-select form-select-sm">
+              <option value="">Any Discount</option>
+              <option value="10" {% if filters.discount == '10' %}selected{% endif %}>10% or more</option>
+              <option value="20" {% if filters.discount == '20' %}selected{% endif %}>20% or more</option>
+              <option value="25" {% if filters.discount == '25' %}selected{% endif %}>25% or more</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Minimum Rating</label>
+            <select name="rating" class="form-select form-select-sm">
+              <option value="">Any Rating</option>
+              <option value="4" {% if filters.rating == '4' %}selected{% endif %}>4★ & above</option>
+              <option value="3" {% if filters.rating == '3' %}selected{% endif %}>3★ & above</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-pe-primary btn-sm w-100">Apply Filters</button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Product Grid -->
+    <div class="col-lg-9">
+      {% if products %}
+        <div class="row g-3">
+          {% for product in products %}
+            <div class="col-6 col-md-4">{% include 'partials/product_card.html' with product=product %}</div>
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4 d-flex justify-content-center" aria-label="Catalogue pagination">
+          <ul class="pagination pagination-sm flex-wrap">
+            {% if page_obj.has_previous %}
+              <li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+              {% if num >= page_obj.number|add:"-3" and num <= page_obj.number|add:"3" %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                  <a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+              <li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+        {% endif %}
+      {% else %}
+        <div class="pe-card p-5 text-center mb-4">
+          <i class="bi bi-box-seam fs-1 text-info d-block mb-2"></i>
+          <h4 class="text-white">{% if filters.q %}No matching products found{% else %}No materials added yet{% endif %}</h4>
+          <p class="text-secondary small">{% if filters.q %}Try broadening your filters or searching another keyword.{% else %}Add your first electronic component or board from the Admin Portal.{% endif %}</p>
+          {% if user.is_authenticated and user.is_staff and not filters.q %}
+            <a href="{% url 'dashboard:add_material' %}" class="btn btn-pe-primary btn-sm">+ Add Material</a>
+          {% else %}
+            <a href="{% url 'catalog:product_list' %}" class="btn btn-pe-outline btn-sm">Clear All Filters</a>
+          {% endif %}
+        </div>
+        {% if no_result_suggestions %}
+          <h5 class="text-white fw-bold mb-3">Popular In-Stock Suggestions</h5>
+          <div class="row g-3">
+            {% for product in no_result_suggestions %}
+              <div class="col-6 col-md-4 col-lg-3">{% include 'partials/product_card.html' with product=product %}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

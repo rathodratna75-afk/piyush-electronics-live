@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Saved Addresses | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 fw-bold text-white mb-4">Delivery Addresses</h1>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="pe-card p-4">
+        <h6 class="fw-bold text-white mb-3">Add New Address</h6>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-2"><label class="form-label">Label (Home / Lab / Office)</label><input type="text" name="label" value="{{ form.label.value|default:'Home' }}" class="form-control form-control-sm" required></div>
+          <div class="mb-2"><label class="form-label">Full Name</label><input type="text" name="full_name" value="{{ form.full_name.value|default:'' }}" class="form-control form-control-sm" required></div>
+          <div class="mb-2"><label class="form-label">Mobile Number</label><input type="tel" name="phone" class="form-control form-control-sm" required></div>
+          <div class="mb-2"><label class="form-label">Address Line 1</label><input type="text" name="address_line1" class="form-control form-control-sm" required></div>
+          <div class="mb-2"><label class="form-label">Address Line 2 / Landmark</label><input type="text" name="address_line2" class="form-control form-control-sm"></div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label">City</label><input type="text" name="city" class="form-control form-control-sm" required></div>
+            <div class="col-6"><label class="form-label">State</label><input type="text" name="state" class="form-control form-control-sm" value="Maharashtra" required></div>
+          </div>
+          <div class="mb-2"><label class="form-label">PIN Code</label><input type="text" name="pin_code" maxlength="6" pattern="[0-9]{6}" class="form-control form-control-sm" required></div>
+          <div class="form-check mb-3"><input type="checkbox" name="is_default" id="is_def" class="form-check-input"><label for="is_def" class="form-check-label small">Set as default address</label></div>
+          <button type="submit" class="btn btn-pe-primary btn-sm w-100">Save Address</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      {% for addr in addresses %}
+      <div class="pe-card p-3 mb-3 d-flex justify-content-between align-items-start gap-3">
+        <div>
+          <span class="badge bg-info bg-opacity-25 text-info me-2">{{ addr.label }}</span>
+          {% if addr.is_default %}<span class="badge bg-success bg-opacity-25 text-success">Default</span>{% endif %}
+          <div class="fw-bold text-white mt-1">{{ addr.full_name }}</div>
+          <div class="small text-secondary">{{ addr.address_line1 }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %}</div>
+          <div class="small text-secondary">{{ addr.city }}, {{ addr.state }} — {{ addr.pin_code }}</div>
+          <div class="small text-info mt-1">Mobile: {{ addr.phone }}</div>
+        </div>
+        <div class="d-flex gap-2">
+          {% if not addr.is_default %}
+            <form action="{% url 'accounts:address_default' addr.pk %}" method="post">{% csrf_token %}<button class="btn btn-pe-outline btn-sm py-0 px-2">Default</button></form>
+          {% endif %}
+          <form action="{% url 'accounts:address_delete' addr.pk %}" method="post">{% csrf_token %}<button class="btn btn-outline-danger btn-sm py-0 px-2">Delete</button></form>
+        </div>
+      </div>
+      {% empty %}
+        <div class="pe-card p-4 text-secondary small">No saved delivery addresses yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

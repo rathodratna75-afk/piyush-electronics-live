@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:860px;"><div class="pe-card p-4 p-md-5">
+  <h1 class="h2 fw-bold text-white mb-3">{{ page_title }}</h1>
+  <p class="small text-secondary">{{ site_settings.brand_name }} stores only the account, address, and order details necessary to fulfill orders and support customers. Passwords are hashed securely using Django's built-in password hashers. We never store credit/debit card numbers, CVVs, or UPI PINs.</p>
+</div></div>
+{% endblock %}

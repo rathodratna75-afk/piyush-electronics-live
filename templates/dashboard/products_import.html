@@ -1,0 +1,14 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Import Products CSV{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold text-white mb-3">Import Products via CSV</h1>
+<div class="pe-card p-4" style="max-width:680px;">
+  <p class="small text-secondary">Upload a UTF-8 CSV file with headers: <code>sku,name,category,brand,price,mrp,stock_qty,hsn_code,short_description,is_active,is_demo</code>. Existing SKUs are updated automatically with inventory audit logs.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="mb-3"><input type="file" name="csv_file" accept=".csv" class="form-control" required></div>
+    <button type="submit" class="btn btn-pe-primary">Upload & Import CSV</button>
+    <a href="{% url 'dashboard:products_export_csv' %}" class="btn btn-pe-outline ms-2">Download Template (Export Current)</a>
+  </form>
+</div>
+{% endblock %}

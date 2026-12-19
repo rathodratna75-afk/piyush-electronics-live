@@ -1,0 +1,49 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Website & Offers{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold text-white mb-4">Website, Banners & Offers</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="pe-card p-4 mb-4">
+      <h6 class="fw-bold text-white mb-3">Global Site Settings (Contact, GST & Shipping)</h6>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="settings">
+        {{ settings_form.as_p }}
+        <button class="btn btn-pe-primary btn-sm">Save Site Settings</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="pe-card p-4 mb-4">
+      <h6 class="fw-bold text-white mb-3">Active Coupons ({{ coupons.count }})</h6>
+      {% for c in coupons %}
+        <div class="d-flex justify-content-between align-items-center small py-2 border-bottom border-secondary border-opacity-25">
+          <div><strong class="text-info">{{ c.code }}</strong> — {{ c.value }}{% if c.discount_type == 'percent' %}%{% else %}₹{% endif %} off (min ₹{{ c.min_order_amount|floatformat:0 }})</div>
+          <form action="{% url 'dashboard:coupon_delete' c.pk %}" method="post">{% csrf_token %}<button class="btn btn-link btn-sm text-danger p-0">Del</button></form>
+        </div>
+      {% endfor %}
+      <hr class="border-secondary border-opacity-25">
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="coupon">{{ coupon_form.as_p }}<button class="btn btn-pe-outline btn-sm w-100">Add Coupon</button></form>
+    </div>
+    <div class="pe-card p-4 mb-4">
+      <h6 class="fw-bold text-white mb-3">Homepage Banners ({{ banners.count }})</h6>
+      {% for b in banners %}
+        <div class="small py-2 border-bottom border-secondary border-opacity-25">
+          <strong class="text-white">{{ b.title }}</strong>
+          <div class="text-secondary">{{ b.badge_text }} • CTA: {{ b.cta_label }}</div>
+        </div>
+      {% endfor %}
+      <hr class="border-secondary border-opacity-25">
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="banner">{{ banner_form.as_p }}<button class="btn btn-pe-outline btn-sm w-100">Add Homepage Banner</button></form>
+    </div>
+    <div class="pe-card p-4">
+      <h6 class="fw-bold text-white mb-2">Newsletter Subscribers: <span class="text-info">{{ subscribers_count }}</span></h6>
+      <h6 class="fw-bold text-white mt-3 mb-2">Recent Contact Messages</h6>
+      {% for m in contact_messages|slice:":5" %}
+        <div class="small py-2 border-bottom border-secondary border-opacity-25"><strong class="text-white">{{ m.subject }}</strong><div class="text-secondary">{{ m.name }} ({{ m.email }})</div></div>
+      {% empty %}<p class="small text-secondary mb-0">No contact inquiries yet.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+<script>document.querySelectorAll('form input:not([type="checkbox"]), form select, form textarea').forEach(el => el.classList.add('form-control','form-control-sm'));</script>
+{% endblock %}

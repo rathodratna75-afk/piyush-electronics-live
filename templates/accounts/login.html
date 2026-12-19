@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Login | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="pe-card p-4 p-md-5 mx-auto" style="max-width:460px;">
+    <h1 class="h4 fw-bold text-white mb-1 text-center">Welcome Back</h1>
+    <p class="small text-secondary text-center mb-4">Sign in to your {{ site_settings.brand_name }} account</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger small py-2">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label d-flex justify-content-between">
+          <span>Password</span>
+          <a href="{% url 'accounts:password_reset' %}" class="small">Forgot password?</a>
+        </label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-pe-primary w-100 mb-3">Sign In</button>
+    </form>
+    <p class="small text-center text-secondary mb-0">
+      New to {{ site_settings.brand_name }}? <a href="{% url 'accounts:register' %}" class="fw-semibold">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

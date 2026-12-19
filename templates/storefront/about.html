@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}About Us | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="pe-card p-4 p-md-5 mb-4">
+    <span class="pe-kicker mb-2">ABOUT US</span>
+    <h1 class="h2 fw-bold text-white mt-2 mb-3">{{ site_settings.brand_name }}</h1>
+    <p class="text-info fw-semibold mb-3">{{ site_settings.tagline }}</p>
+    <p class="text-secondary">{{ site_settings.about_intro }}</p>
+    <div class="row g-3 mt-3">
+      <div class="col-md-4"><div class="p-3 rounded bg-dark bg-opacity-50 border border-info border-opacity-25"><div class="h3 fw-bold text-info mb-0">{{ total_products }}+</div><div class="small text-secondary">Catalogue SKUs</div></div></div>
+      <div class="col-md-4"><div class="p-3 rounded bg-dark bg-opacity-50 border border-info border-opacity-25"><div class="h3 fw-bold text-info mb-0">{{ total_categories }}</div><div class="small text-secondary">Electronics Categories</div></div></div>
+      <div class="col-md-4"><div class="p-3 rounded bg-dark bg-opacity-50 border border-info border-opacity-25"><div class="h5 fw-bold text-white mb-0">{{ site_settings.owner_name }}</div><div class="small text-secondary">Brand Owner & Founder</div></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

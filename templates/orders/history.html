@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Order History | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 fw-bold text-white mb-4">My Order History</h1>
+  {% if orders %}
+  <div class="pe-card p-3 p-md-4">
+    <div class="table-responsive">
+      <table class="table table-pe table-hover align-middle mb-0 small">
+        <thead><tr><th>Order #</th><th>Date</th><th>Items</th><th>Payment</th><th>Status</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td class="fw-bold text-white">{{ o.order_number }}</td>
+            <td>{{ o.created_at|date:"d M Y" }}</td>
+            <td>{{ o.items.count }} item{{ o.items.count|pluralize }}</td>
+            <td>{{ o.get_payment_method_display }}</td>
+            <td><span class="badge bg-info bg-opacity-25 text-info">{{ o.get_status_display }}</span></td>
+            <td class="fw-bold text-info">₹{{ o.total_amount|floatformat:2 }}</td>
+            <td class="text-end">
+              <a href="{% url 'orders:detail' o.order_number %}" class="btn btn-pe-outline btn-sm py-0 px-2">Details</a>
+              <a href="{% url 'orders:invoice' o.order_number %}" target="_blank" class="btn btn-outline-secondary btn-sm py-0 px-2">Invoice</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+    <div class="pe-card p-5 text-center">
+      <h5 class="text-white">No orders placed yet</h5>
+      <p class="small text-secondary mb-3">Once you place an order, it will appear here with real-time status tracking and GST invoice access.</p>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-pe-primary btn-sm">Start Shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

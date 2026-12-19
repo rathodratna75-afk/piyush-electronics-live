@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Server Error (500) | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="pe-card p-5 mx-auto" style="max-width:540px;">
+    <h1 class="display-2 fw-bold text-danger mb-2">500</h1>
+    <h4 class="text-white mb-3">Temporary System Error</h4>
+    <p class="text-secondary mb-4">Something unexpected happened on our server. Please try again shortly.</p>
+    <a href="{% url 'storefront:home' %}" class="btn btn-pe-primary">Return Home</a>
+  </div>
+</div>
+{% endblock %}

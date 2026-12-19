@@ -1,0 +1,43 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold text-white mb-4">Inventory Management & History</h1>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="pe-card p-4">
+    <h6 class="fw-bold text-warning mb-3">Low Stock Products ({{ low_stock|length }})</h6>
+    <div class="table-responsive" style="max-height:300px;"><table class="table table-pe table-sm small mb-0">
+      <thead><tr><th>SKU</th><th>Product</th><th>Qty</th><th>Restock</th></tr></thead>
+      <tbody>{% for p in low_stock %}<tr>
+        <td class="text-secondary">{{ p.sku }}</td><td class="text-truncate" style="max-width:160px;">{{ p.name }}</td><td class="text-warning fw-bold">{{ p.stock_qty }}</td>
+        <td><form method="post" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="product_id" value="{{ p.pk }}"><input type="number" name="qty_delta" value="25" class="form-control form-control-sm py-0" style="width:65px;"><button class="btn btn-pe-primary btn-sm py-0 px-2">+</button></form></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+  <div class="col-lg-6"><div class="pe-card p-4">
+    <h6 class="fw-bold text-danger mb-3">Out of Stock Products ({{ out_of_stock|length }})</h6>
+    <div class="table-responsive" style="max-height:300px;"><table class="table table-pe table-sm small mb-0">
+      <thead><tr><th>SKU</th><th>Product</th><th>Restock</th></tr></thead>
+      <tbody>{% for p in out_of_stock %}<tr>
+        <td class="text-secondary">{{ p.sku }}</td><td class="text-truncate" style="max-width:200px;">{{ p.name }}</td>
+        <td><form method="post" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="product_id" value="{{ p.pk }}"><input type="number" name="qty_delta" value="30" class="form-control form-control-sm py-0" style="width:65px;"><button class="btn btn-pe-primary btn-sm py-0 px-2">Restock</button></form></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </div></div>
+</div>
+
+<div class="pe-card p-4">
+  <h6 class="fw-bold text-white mb-3">Recent Inventory Audit History</h6>
+  <div class="table-responsive"><table class="table table-pe table-sm small mb-0">
+    <thead><tr><th>Time</th><th>SKU</th><th>Change</th><th>Prev → New</th><th>Reason</th><th>Ref</th><th>Actor</th></tr></thead>
+    <tbody>{% for h in history %}<tr>
+      <td class="text-secondary">{{ h.created_at|date:"d M, H:i" }}</td>
+      <td class="text-white">{{ h.product.sku }}</td>
+      <td class="fw-bold {% if h.change_qty > 0 %}text-success{% else %}text-danger{% endif %}">{{ h.change_qty|stringformat:"+d" }}</td>
+      <td>{{ h.previous_qty }} → {{ h.new_qty }}</td>
+      <td>{{ h.get_reason_display }}</td>
+      <td class="text-secondary">{{ h.reference|default:"-" }}</td>
+      <td>{{ h.actor.username|default:"system" }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

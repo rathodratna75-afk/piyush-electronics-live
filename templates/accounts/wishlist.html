@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Wishlist | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 fw-bold text-white mb-4">My Wishlist ({{ items.count }})</h1>
+  {% if items %}
+    <div class="row g-3">
+      {% for wi in items %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="pe-card pe-card-hover pe-product-card">
+            <div class="pe-product-img-wrap">
+              <a href="{{ wi.product.get_absolute_url }}">
+                <img src="{% if wi.product.display_image_url %}{{ wi.product.display_image_url }}{% else %}{% static 'img/showcase-boards.jpg' %}{% endif %}" alt="{{ wi.product.name }}" loading="lazy">
+              </a>
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="small text-info mb-1">{{ wi.product.category.name }}</div>
+              <a href="{{ wi.product.get_absolute_url }}" class="pe-product-title mb-2">{{ wi.product.name }}</a>
+              <div class="pe-price-inr mb-3">₹{{ wi.product.price|floatformat:0 }}</div>
+              <div class="mt-auto d-grid gap-2">
+                {% if wi.product.in_stock %}
+                  <form action="{% url 'cart:add' wi.product.id %}" method="post" class="js-add-to-cart">{% csrf_token %}<input type="hidden" name="quantity" value="1"><button class="btn btn-pe-primary btn-sm w-100">Add to Cart</button></form>
+                {% else %}
+                  <button class="btn btn-secondary btn-sm w-100" disabled>Out of Stock</button>
+                {% endif %}
+                <form action="{% url 'catalog:toggle_wishlist' wi.product.id %}" method="post">{% csrf_token %}<button class="btn btn-outline-danger btn-sm w-100">Remove</button></form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="pe-card p-5 text-center">
+      <i class="bi bi-heart fs-1 text-info mb-2 d-block"></i>
+      <h5 class="text-white">Your wishlist is empty</h5>
+      <p class="small text-secondary mb-3">Tap the heart icon on any component or board to save it here.</p>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-pe-primary btn-sm">Explore Catalogue</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

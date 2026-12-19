@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Register | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="pe-card p-4 p-md-5 mx-auto" style="max-width:540px;">
+    <h1 class="h4 fw-bold text-white mb-1 text-center">Create Customer Account</h1>
+    <p class="small text-secondary text-center mb-4">Save carts, manage addresses, wishlist items, and track orders</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.errors %}
+        <div class="alert alert-danger small py-2">
+          {% for field, errs in form.errors.items %}
+            <div><strong>{{ field|title }}:</strong> {{ errs|join:", " }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">First Name *</label>
+          <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Last Name</label>
+          <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Username *</label>
+          <input type="text" name="username" value="{{ form.username.value|default:'' }}" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Mobile Number</label>
+          <input type="tel" name="phone" value="{{ form.phone.value|default:'' }}" class="form-control" placeholder="Optional">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Email Address *</label>
+          <input type="email" name="email" value="{{ form.email.value|default:'' }}" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Password *</label>
+          <input type="password" name="password1" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Confirm Password *</label>
+          <input type="password" name="password2" class="form-control" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-pe-primary w-100 mt-4 mb-3">Create Account</button>
+    </form>
+    <p class="small text-center text-secondary mb-0">Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

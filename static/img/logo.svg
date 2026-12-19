@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 56" role="img" aria-label="PIYUSH ELECTRONICS">
+  <defs>
+    <linearGradient id="peGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <filter id="peGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Original Chip & Pulse Mark -->
+  <g transform="translate(4,4)">
+    <rect x="6" y="6" width="36" height="36" rx="9" fill="#0f2147" stroke="url(#peGrad)" stroke-width="2.4" filter="url(#peGlow)"/>
+    <!-- IC pins -->
+    <g stroke="#0284c7" stroke-width="2.2" stroke-linecap="round">
+      <line x1="15" y1="1" x2="15" y2="6"/><line x1="24" y1="1" x2="24" y2="6"/><line x1="33" y1="1" x2="33" y2="6"/>
+      <line x1="15" y1="42" x2="15" y2="47"/><line x1="24" y1="42" x2="24" y2="47"/><line x1="33" y1="42" x2="33" y2="47"/>
+      <line x1="1" y1="15" x2="6" y2="15"/><line x1="1" y1="24" x2="6" y2="24"/><line x1="1" y1="33" x2="6" y2="33"/>
+      <line x1="42" y1="15" x2="47" y2="15"/><line x1="42" y1="24" x2="47" y2="24"/><line x1="42" y1="33" x2="47" y2="33"/>
+    </g>
+    <!-- Stylized P + Circuit Node -->
+    <path d="M18 33 V15 H27 A5.5 5.5 0 0 1 27 26 H18" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="31" cy="31" r="2.7" fill="#22d3ee"/>
+    <path d="M24 31 H28.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <!-- Wordmark (High-contrast navy for light mode) -->
+  <text x="62" y="27" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="1.6" fill="#0f2147">PIYUSH</text>
+  <text x="62" y="43" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11.2" font-weight="700" letter-spacing="3.2" fill="#0284c7">ELECTRONICS</text>
+</svg>

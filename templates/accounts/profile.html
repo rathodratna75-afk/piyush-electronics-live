@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}My Profile | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold text-white mb-0">My Account</h1>
+      <p class="small text-secondary mb-0">Hello, {{ user.first_name|default:user.username }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'orders:history' %}" class="btn btn-pe-outline btn-sm"><i class="bi bi-bag-check me-1"></i>Orders</a>
+      <a href="{% url 'accounts:addresses' %}" class="btn btn-pe-outline btn-sm"><i class="bi bi-geo-alt me-1"></i>Addresses ({{ addresses_count }})</a>
+      <a href="{% url 'accounts:wishlist' %}" class="btn btn-pe-outline btn-sm"><i class="bi bi-heart me-1"></i>Wishlist ({{ wishlist_count }})</a>
+      <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-secondary btn-sm">Change Password</a>
+    </div>
+  </div>
+
+  {% if not profile.email_verified %}
+  <div class="alert alert-warning bg-warning bg-opacity-10 border border-warning border-opacity-50 d-flex justify-content-between align-items-center flex-wrap gap-2 small">
+    <span><i class="bi bi-envelope-exclamation me-2"></i>Your email address (<strong>{{ user.email }}</strong>) is not verified yet.</span>
+    <form action="{% url 'accounts:resend_verification' %}" method="post" class="m-0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-warning btn-sm fw-semibold">Resend Verification Link</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="pe-card p-4">
+        <h5 class="fw-bold text-white mb-3">Profile Details</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3"><label class="form-label">First Name</label><input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">Last Name</label><input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}" class="form-control"></div>
+          <div class="mb-3">
+            <label class="form-label">Email {% if profile.email_verified %}<span class="badge bg-success bg-opacity-25 text-success ms-1">Verified</span>{% endif %}</label>
+            <input type="email" name="email" value="{{ form.email.value|default:'' }}" class="form-control" required>
+          </div>
+          <div class="mb-3"><label class="form-label">Phone</label><input type="tel" name="phone" value="{{ form.phone.value|default:'' }}" class="form-control"></div>
+          <div class="form-check mb-3">
+            <input type="checkbox" name="newsletter_subscribed" id="id_news" class="form-check-input" {% if form.newsletter_subscribed.value %}checked{% endif %}>
+            <label for="id_news" class="form-check-label small">Receive electronics updates & offers</label>
+          </div>
+          <button type="submit" class="btn btn-pe-primary w-100">Save Profile</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="pe-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-white mb-0">Recent Orders</h5>
+          <a href="{% url 'orders:history' %}" class="small text-info">View All →</a>
+        </div>
+        {% if recent_orders %}
+          <div class="table-responsive">
+            <table class="table table-pe table-hover small mb-0">
+              <thead><tr><th>Order #</th><th>Date</th><th>Status</th><th>Total</th><th></th></tr></thead>
+              <tbody>
+                {% for o in recent_orders %}
+                <tr>
+                  <td class="fw-semibold text-white">{{ o.order_number }}</td>
+                  <td>{{ o.created_at|date:"d M Y" }}</td>
+                  <td><span class="badge bg-info bg-opacity-25 text-info">{{ o.get_status_display }}</span></td>
+                  <td class="fw-bold text-info">₹{{ o.total_amount|floatformat:2 }}</td>
+                  <td><a href="{% url 'orders:detail' o.order_number %}" class="btn btn-pe-outline btn-sm py-0 px-2">View</a></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="small text-secondary mb-0">You have not placed any orders yet. <a href="{% url 'catalog:product_list' %}">Start shopping →</a></p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

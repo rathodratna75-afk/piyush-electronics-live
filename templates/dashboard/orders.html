@@ -1,0 +1,27 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold text-white mb-4">Order Management</h1>
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+  <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="max-width:260px;" placeholder="Order #, customer, email...">
+  <select name="status" class="form-select form-select-sm" style="max-width:190px;">
+    <option value="">All Statuses</option>
+    {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-pe-outline btn-sm">Filter</button>
+</form>
+<div class="pe-card p-3"><div class="table-responsive"><table class="table table-pe table-hover table-sm align-middle small mb-0">
+  <thead><tr><th>Order #</th><th>Customer</th><th>Payment</th><th>Status</th><th class="text-end">Total</th><th>Date</th><th></th></tr></thead>
+  <tbody>{% for o in page_obj %}
+    <tr>
+      <td class="fw-bold text-white">{{ o.order_number }}</td>
+      <td>{{ o.full_name }}<div class="text-secondary" style="font-size:.72rem;">{{ o.email }}</div></td>
+      <td>{{ o.get_payment_method_display }}<div class="text-secondary" style="font-size:.72rem;">{{ o.get_payment_status_display }}</div></td>
+      <td><span class="badge bg-info bg-opacity-25 text-info">{{ o.get_status_display }}</span></td>
+      <td class="text-end text-info fw-bold">₹{{ o.total_amount|floatformat:2 }}</td>
+      <td>{{ o.created_at|date:"d M Y" }}</td>
+      <td class="text-end"><a href="{% url 'dashboard:order_detail' o.order_number %}" class="btn btn-pe-outline btn-sm py-0 px-2">Manage</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="text-secondary">No matching orders found.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.order_number }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold text-white mb-0">Order {{ order.order_number }}</h1>
+      <p class="small text-secondary mb-0">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'orders:invoice' order.order_number %}" target="_blank" class="btn btn-pe-outline btn-sm"><i class="bi bi-receipt me-1"></i>GST Invoice</a>
+      {% if user.is_authenticated and order.user_id == user.id and order.can_cancel_by_customer %}
+        <form action="{% url 'orders:cancel' order.order_number %}" method="post" onsubmit="return confirm('Cancel this order and restore stock?');">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Cancel Order</button></form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="pe-card p-4 mb-4">
+        <h5 class="fw-bold text-white mb-3">Items Ordered</h5>
+        <div class="table-responsive">
+          <table class="table table-pe small mb-0">
+            <thead><tr><th>Product</th><th>SKU</th><th class="text-end">Price</th><th class="text-center">Qty</th><th class="text-end">Total</th></tr></thead>
+            <tbody>
+              {% for item in order.items.all %}
+              <tr>
+                <td class="text-white fw-semibold">{{ item.product_name }}</td>
+                <td class="text-secondary">{{ item.sku }}</td>
+                <td class="text-end">₹{{ item.unit_price|floatformat:2 }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-end text-info fw-bold">₹{{ item.line_total|floatformat:2 }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pe-card p-4">
+        <h5 class="fw-bold text-white mb-3">Status Timeline</h5>
+        {% for h in order.status_history.all %}
+        <div class="d-flex gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25 small">
+          <span class="badge bg-info bg-opacity-25 text-info align-self-start">{{ h.get_status_display }}</span>
+          <div>
+            <div class="text-white">{{ h.note|default:"Status updated." }}</div>
+            <div class="text-secondary">{{ h.created_at|date:"d M Y, h:i A" }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="pe-card p-4 mb-3 small">
+        <h6 class="fw-bold text-white mb-2">Delivery Address</h6>
+        <div class="text-white fw-semibold">{{ order.full_name }}</div>
+        <div class="text-secondary">{{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}</div>
+        <div class="text-secondary">{{ order.city }}, {{ order.state }} — {{ order.pin_code }}</div>
+        <div class="text-info mt-1">{{ order.email }} • {{ order.phone }}</div>
+        {% if order.tracking_number %}
+          <hr class="border-secondary border-opacity-25">
+          <div class="text-warning fw-semibold">Courier: {{ order.courier_name|default:"Configured by Admin" }}</div>
+          <div class="text-white">Tracking #: {{ order.tracking_number }}</div>
+        {% endif %}
+      </div>
+
+      <div class="pe-card p-4 small">
+        <h6 class="fw-bold text-white mb-3">Payment Summary</h6>
+        <div class="d-flex justify-content-between mb-1"><span class="text-secondary">Subtotal</span><span>₹{{ order.subtotal|floatformat:2 }}</span></div>
+        {% if order.discount_amount > 0 %}<div class="d-flex justify-content-between mb-1 text-success"><span>Discount</span><span>−₹{{ order.discount_amount|floatformat:2 }}</span></div>{% endif %}
+        <div class="d-flex justify-content-between mb-1"><span class="text-secondary">Shipping</span><span>₹{{ order.shipping_fee|floatformat:2 }}</span></div>
+        {% if order.cod_fee > 0 %}<div class="d-flex justify-content-between mb-1"><span class="text-secondary">COD Fee</span><span>₹{{ order.cod_fee|floatformat:2 }}</span></div>{% endif %}
+        {% if order.gst_applied %}<div class="d-flex justify-content-between mb-1"><span class="text-secondary">GST ({{ order.gst_rate }}%)</span><span>₹{{ order.total_gst|floatformat:2 }}</span></div>{% endif %}
+        <hr class="border-secondary border-opacity-25">
+        <div class="d-flex justify-content-between fw-bold fs-6 text-white"><span>Total</span><span class="text-info">₹{{ order.total_amount|floatformat:2 }}</span></div>
+        <div class="mt-2 text-secondary">Method: {{ order.get_payment_method_display }} ({{ order.get_payment_status_display }})</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

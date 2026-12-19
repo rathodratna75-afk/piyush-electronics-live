@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed | {{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="pe-card p-4 p-md-5 mx-auto text-center" style="max-width:680px;">
+    <i class="bi bi-check-circle-fill display-3 text-success mb-3 d-block"></i>
+    <h1 class="h3 fw-bold text-white mb-2">Order Confirmed!</h1>
+    <p class="text-secondary mb-3">Thank you, <strong class="text-white">{{ order.full_name }}</strong>. Your order ID is <code class="text-info fs-5">{{ order.order_number }}</code>.</p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
+      <span class="badge bg-info bg-opacity-25 text-info">{{ order.get_status_display }}</span>
+      <span class="badge bg-secondary bg-opacity-25 text-light">{{ order.get_payment_method_display }}</span>
+      <span class="badge bg-warning bg-opacity-25 text-warning">{{ order.get_payment_status_display }}</span>
+    </div>
+    <div class="text-start p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 mb-4 small">
+      {% for item in order.items.all %}
+        <div class="d-flex justify-content-between py-1"><span>{{ item.quantity }}× {{ item.product_name }}</span><span class="text-info">₹{{ item.line_total|floatformat:2 }}</span></div>
+      {% endfor %}
+      <hr class="border-secondary border-opacity-25 my-2">
+      <div class="d-flex justify-content-between fw-bold text-white"><span>Total Amount</span><span class="text-info">₹{{ order.total_amount|floatformat:2 }}</span></div>
+    </div>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <a href="{% url 'orders:invoice' order.order_number %}" target="_blank" class="btn btn-pe-outline btn-sm"><i class="bi bi-printer me-1"></i>Download GST Invoice</a>
+      <a href="{% url 'orders:detail' order.order_number %}" class="btn btn-pe-primary btn-sm">View Order Details</a>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-secondary btn-sm">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:860px;"><div class="pe-card p-4 p-md-5">
+  <h1 class="h2 fw-bold text-white mb-3">{{ page_title }}</h1>
+  <p class="small text-secondary">Orders are processed during business hours ({{ site_settings.business_hours }}). Free shipping applies on orders above ₹{{ site_settings.free_shipping_threshold|floatformat:0 }}; otherwise a flat shipping charge of ₹{{ site_settings.flat_shipping_fee|floatformat:0 }} applies. Delivery timelines depend on destination PIN code and courier availability across India.</p>
+</div></div>
+{% endblock %}

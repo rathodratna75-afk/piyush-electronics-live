@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Checkout | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 fw-bold text-white mb-4"><i class="bi bi-shield-check text-info me-2"></i>Secure Checkout</h1>
+
+  <div class="alert alert-info bg-info bg-opacity-10 border border-info border-opacity-25 small mb-4">
+    <i class="bi bi-info-circle me-2"></i><strong>Payment Compliance Notice:</strong>
+    Online payments use Razorpay <strong>{{ razorpay_mode|upper }} MODE</strong> with backend HMAC signature verification.
+    We never store card numbers, CVVs, or UPI PINs.
+    {% if not razorpay_configured %}
+      <br><span class="text-warning">Razorpay test keys are not set in <code>.env</code> yet — Cash on Delivery (COD) is fully active for testing order placement & inventory deduction.</span>
+    {% endif %}
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="pe-card p-4 mb-4">
+          <h5 class="fw-bold text-white mb-3">1. Delivery Details</h5>
+          {% if form.errors %}<div class="alert alert-danger small">{{ form.errors }}</div>{% endif %}
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Full Name *</label><input type="text" name="full_name" value="{{ form.full_name.value|default:'' }}" class="form-control" required></div>
+            <div class="col-md-6"><label class="form-label">Mobile Number *</label><input type="tel" name="phone" value="{{ form.phone.value|default:'' }}" class="form-control" required></div>
+            <div class="col-12"><label class="form-label">Email Address *</label><input type="email" name="email" value="{{ form.email.value|default:'' }}" class="form-control" required></div>
+            <div class="col-12"><label class="form-label">Delivery Address *</label><input type="text" name="address_line1" value="{{ form.address_line1.value|default:'' }}" class="form-control" required></div>
+            <div class="col-12"><label class="form-label">Landmark / Apartment</label><input type="text" name="address_line2" value="{{ form.address_line2.value|default:'' }}" class="form-control"></div>
+            <div class="col-md-4"><label class="form-label">City *</label><input type="text" name="city" value="{{ form.city.value|default:'' }}" class="form-control" required></div>
+            <div class="col-md-5"><label class="form-label">State *</label>{{ form.state }}</div>
+            <div class="col-md-3"><label class="form-label">PIN Code *</label><input type="text" name="pin_code" value="{{ form.pin_code.value|default:'' }}" maxlength="6" pattern="\d{6}" class="form-control" required></div>
+            <div class="col-12"><label class="form-label">Order Notes (Optional)</label><textarea name="customer_notes" rows="2" class="form-control">{{ form.customer_notes.value|default:'' }}</textarea></div>
+          </div>
+        </div>
+
+        <div class="pe-card p-4">
+          <h5 class="fw-bold text-white mb-3">2. Payment Method</h5>
+          {% for value, label in form.payment_method.field.choices %}
+          <label class="d-flex align-items-center gap-3 p-3 rounded border border-secondary border-opacity-25 mb-2" style="cursor:pointer;">
+            <input type="radio" name="payment_method" value="{{ value }}" class="form-check-input mt-0"
+                   {% if form.payment_method.value == value or forloop.last and not form.payment_method.value %}checked{% endif %}>
+            <div>
+              <div class="fw-semibold text-white small">{{ label }}</div>
+              {% if value == 'cod' %}
+                <div class="small text-secondary">Pay when your order arrives (+₹{{ cod_fee|floatformat:0 }} COD handling fee).</div>
+              {% else %}
+                <div class="small text-secondary">Processed securely via official Razorpay Checkout. Zero card/UPI data stored.</div>
+              {% endif %}
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="pe-card p-4 sticky-top" style="top:128px;">
+          <h5 class="fw-bold text-white mb-3">Order Items ({{ items|length }})</h5>
+          <div class="mb-3" style="max-height:260px;overflow-y:auto;">
+            {% for item in items %}
+            <div class="d-flex justify-content-between align-items-center small py-2 border-bottom border-secondary border-opacity-25">
+              <div class="pe-2 text-truncate"><strong class="text-white">{{ item.quantity }}×</strong> {{ item.product.name }}</div>
+              <div class="text-info fw-semibold text-nowrap">₹{{ item.line_total|floatformat:2 }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">Subtotal</span><span>₹{{ totals.subtotal|floatformat:2 }}</span></div>
+          {% if totals.discount > 0 %}<div class="d-flex justify-content-between small mb-2 text-success"><span>Discount</span><span>−₹{{ totals.discount|floatformat:2 }}</span></div>{% endif %}
+          <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">Shipping</span><span>{% if totals.shipping_fee == 0 %}FREE{% else %}₹{{ totals.shipping_fee|floatformat:2 }}{% endif %}</span></div>
+          {% if totals.gst_enabled %}<div class="d-flex justify-content-between small mb-2"><span class="text-secondary">GST ({{ totals.gst_rate }}%)</span><span>₹{{ totals.gst_amount|floatformat:2 }}</span></div>{% endif %}
+          <div class="small text-secondary mb-2">Note: COD fee (₹{{ cod_fee|floatformat:0 }}) applies automatically if COD is selected.</div>
+          <hr class="border-secondary border-opacity-25">
+          <div class="d-flex justify-content-between fw-bold fs-5 text-white mb-4"><span>Estimated Total</span><span class="text-info">₹{{ totals.total|floatformat:2 }}</span></div>
+          <button type="submit" class="btn btn-pe-primary w-100 btn-lg">Place Order</button>
+          <p class="small text-secondary text-center mt-3 mb-0"><i class="bi bi-lock me-1"></i>Protected by CSRF & backend stock validation</p>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<script>document.querySelectorAll('select[name="state"]').forEach(s => s.classList.add('form-select'));</script>
+{% endblock %}

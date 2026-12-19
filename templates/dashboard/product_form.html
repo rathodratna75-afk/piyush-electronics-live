@@ -1,0 +1,296 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}{% if mode == 'Create' %}Add Material / Component{% else %}Edit Material — {{ product.name }}{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-0">{% if mode == 'Create' %}<i class="bi bi-plus-square-dotted text-info me-2"></i>Add New Material / Component{% else %}<i class="bi bi-pencil-square text-info me-2"></i>Edit Material{% endif %}</h1>
+    <p class="small text-secondary mb-0">Upload material photos, description, specifications, pricing, and stock — publishes directly to the live storefront.</p>
+  </div>
+  <a href="{% url 'dashboard:products' %}" class="btn btn-pe-outline btn-sm">← Back to Products</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" id="pe-material-form">
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="alert alert-danger small">
+      <strong>Please check the highlighted fields:</strong>
+      <ul class="mb-0 mt-1">
+        {% for field, errs in form.errors.items %}
+          <li><strong>{{ field|title }}:</strong> {{ errs|join:", " }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <!-- Left Column: Material Info, Description, Specs -->
+    <div class="col-lg-8">
+      <div class="pe-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-card-text text-info me-2"></i>Basic Material Details</h5>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">Material / Component Name *</label>
+            <input type="text" name="name" value="{{ form.name.value|default:'' }}" class="form-control" placeholder="e.g. ESP32-S3 DevKitC-1 Dual USB-C" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">SKU (optional — auto-generated)</label>
+            <input type="text" name="sku" value="{{ form.sku.value|default:'' }}" class="form-control text-uppercase" placeholder="Leave blank for auto">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            {{ form.category }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Or Create New Category</label>
+            <input type="text" name="new_category" value="{{ form.new_category.value|default:'' }}" class="form-control" placeholder="e.g. Solar Panels (optional)">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Brand</label>
+            {{ form.brand }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Or Create New Brand</label>
+            <input type="text" name="new_brand" value="{{ form.new_brand.value|default:'' }}" class="form-control" placeholder="e.g. Generic / MakerLab (optional)">
+          </div>
+        </div>
+      </div>
+
+      <div class="pe-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-text text-info me-2"></i>Description</h5>
+        <div class="mb-3">
+          <label class="form-label">Short Description (card summary)</label>
+          <input type="text" name="short_description" value="{{ form.short_description.value|default:'' }}" class="form-control" maxlength="320" placeholder="One-line summary shown on cards and search results">
+        </div>
+        <div>
+          <label class="form-label">Full Description *</label>
+          <textarea name="description" rows="6" class="form-control" required placeholder="Describe what this material does, pinouts, compatibility, package contents, and usage notes...">{{ form.description.value|default:'' }}</textarea>
+        </div>
+      </div>
+
+      <div class="pe-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-cpu text-info me-2"></i>Technical Specifications</h5>
+          <button type="button" class="btn btn-pe-outline btn-sm" id="add-spec-row"><i class="bi bi-plus-lg me-1"></i>Add Spec Row</button>
+        </div>
+        <p class="small text-secondary mb-3">Add key-value specifications (no JSON needed) — e.g. <code>Voltage</code> → <code>3.3V - 5V</code>.</p>
+        <div id="spec-rows" class="d-flex flex-column gap-2 mb-2"></div>
+        <textarea name="specifications_text" id="id_specifications_text" class="d-none">{{ form.specifications_text.value|default:'{}' }}</textarea>
+      </div>
+
+      <div class="pe-card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-search text-info me-2"></i>SEO Metadata (Optional)</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Meta Title</label>
+            <input type="text" name="meta_title" value="{{ form.meta_title.value|default:'' }}" class="form-control" maxlength="160">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Meta Description</label>
+            <input type="text" name="meta_description" value="{{ form.meta_description.value|default:'' }}" class="form-control" maxlength="300">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Images, Price, Stock, Visibility -->
+    <div class="col-lg-4">
+      <div class="pe-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-image text-info me-2"></i>Material Images</h5>
+        <div class="pe-upload-zone mb-3">
+          <div id="main-preview-wrap" class="mb-2 {% if not product or not product.display_image_url %}d-none{% endif %}">
+            <img id="main-preview-img" src="{% if product and product.display_image_url %}{{ product.display_image_url }}{% endif %}" class="pe-upload-preview" alt="Material preview">
+          </div>
+          <i class="bi bi-cloud-arrow-up fs-2 text-info d-block mb-1 {% if product and product.display_image_url %}d-none{% endif %}" id="upload-placeholder-icon"></i>
+          <div class="small fw-semibold mb-2">Upload Primary Material Image</div>
+          <input type="file" name="image" id="id_image" accept="image/*" class="form-control form-control-sm">
+          <div class="form-text small">JPG, PNG, or WebP from your computer.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="id_image_url"><i class="bi bi-link-45deg text-info me-1"></i>Or Paste Image Link (URL)</label>
+          <input type="url" name="image_url" id="id_image_url" value="{{ form.image_url.value|default:'' }}" class="form-control form-control-sm" placeholder="https://example.com/component.jpg">
+          <div class="form-text small">Paste a direct <code>https://</code> image link — preview updates automatically above.</div>
+          <div id="url-preview-error" class="small text-danger mt-1 d-none">Could not load preview from this link. Make sure it points directly to an image file.</div>
+        </div>
+        <div>
+          <label class="form-label">Additional Gallery Images (Multiple)</label>
+          <input type="file" name="gallery_images" id="id_gallery_images" multiple accept="image/*" class="form-control form-control-sm">
+          <div id="gallery-preview" class="d-flex flex-wrap gap-2 mt-2"></div>
+        </div>
+      </div>
+
+      <div class="pe-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-currency-rupee text-info me-2"></i>Pricing & Inventory</h5>
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label">Selling Price (₹) *</label>
+            <input type="number" name="price" step="0.01" min="0.01" value="{{ form.price.value|default:'' }}" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label">MRP (₹)</label>
+            <input type="number" name="mrp" step="0.01" min="0.01" value="{{ form.mrp.value|default:'' }}" class="form-control" placeholder="Auto = price">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Stock Quantity *</label>
+            <input type="number" name="stock_qty" min="0" value="{{ form.stock_qty.value|default:'10' }}" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Low Stock Alert</label>
+            <input type="number" name="low_stock_threshold" min="1" value="{{ form.low_stock_threshold.value|default:'10' }}" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label">HSN Code</label>
+            <input type="text" name="hsn_code" value="{{ form.hsn_code.value|default:'8542' }}" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label">GST % Override</label>
+            <input type="number" name="gst_rate" step="0.01" min="0" value="{{ form.gst_rate.value|default:'' }}" class="form-control" placeholder="Global default">
+          </div>
+        </div>
+      </div>
+
+      <div class="pe-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-tags text-info me-2"></i>Visibility & Labels</h5>
+        <div class="form-check mb-2">{{ form.is_active }} <label class="form-check-label small" for="{{ form.is_active.id_for_label }}">Active (visible on storefront)</label></div>
+        <div class="form-check mb-2">{{ form.is_featured }} <label class="form-check-label small" for="{{ form.is_featured.id_for_label }}">Featured Product</label></div>
+        <div class="form-check mb-2">{{ form.is_bestseller }} <label class="form-check-label small" for="{{ form.is_bestseller.id_for_label }}">Best Seller</label></div>
+        <div class="form-check mb-2">{{ form.is_new_arrival }} <label class="form-check-label small" for="{{ form.is_new_arrival.id_for_label }}">New Arrival</label></div>
+        <div class="form-check">{{ form.is_special_offer }} <label class="form-check-label small" for="{{ form.is_special_offer.id_for_label }}">Special Offer</label></div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-pe-primary btn-lg">
+          <i class="bi bi-check2-circle me-2"></i>{% if mode == 'Create' %}Save & Publish Material{% else %}Save Changes{% endif %}
+        </button>
+        <a href="{% url 'dashboard:products' %}" class="btn btn-pe-outline">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+(function () {
+  // Style Django select widgets
+  document.querySelectorAll('#pe-material-form select').forEach(el => el.classList.add('form-select'));
+
+  // Main image preview (file upload or pasted image URL)
+  const imgInput = document.getElementById('id_image');
+  const urlInput = document.getElementById('id_image_url');
+  const urlError = document.getElementById('url-preview-error');
+  const previewWrap = document.getElementById('main-preview-wrap');
+  const previewImg = document.getElementById('main-preview-img');
+  const placeholderIcon = document.getElementById('upload-placeholder-icon');
+
+  function showPreview(src) {
+    previewImg.src = src;
+    previewWrap.classList.remove('d-none');
+    if (placeholderIcon) placeholderIcon.classList.add('d-none');
+    if (urlError) urlError.classList.add('d-none');
+  }
+
+  if (previewImg) {
+    previewImg.addEventListener('error', function () {
+      if (urlInput && urlInput.value.trim() && (!imgInput || !imgInput.files.length)) {
+        if (urlError) urlError.classList.remove('d-none');
+        previewWrap.classList.add('d-none');
+        if (placeholderIcon) placeholderIcon.classList.remove('d-none');
+      }
+    });
+  }
+
+  if (imgInput) {
+    imgInput.addEventListener('change', function () {
+      const file = this.files && this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => showPreview(e.target.result);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (urlInput) {
+    let urlTimer = null;
+    urlInput.addEventListener('input', function () {
+      clearTimeout(urlTimer);
+      urlTimer = setTimeout(() => {
+        const val = this.value.trim();
+        if (!val) {
+          if (urlError) urlError.classList.add('d-none');
+          if (!imgInput || !imgInput.files.length) {
+            previewWrap.classList.add('d-none');
+            if (placeholderIcon) placeholderIcon.classList.remove('d-none');
+          }
+          return;
+        }
+        if (/^https?:\/\//i.test(val)) {
+          showPreview(val);
+        }
+      }, 280);
+    });
+  }
+
+  // Multiple gallery preview
+  const galInput = document.getElementById('id_gallery_images');
+  const galPreview = document.getElementById('gallery-preview');
+  if (galInput && galPreview) {
+    galInput.addEventListener('change', function () {
+      galPreview.innerHTML = '';
+      Array.from(this.files || []).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.className = 'rounded border';
+          img.style.cssText = 'width:58px;height:58px;object-fit:cover;';
+          galPreview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  }
+
+  // Interactive Key-Value Specifications Builder
+  const container = document.getElementById('spec-rows');
+  const hiddenJson = document.getElementById('id_specifications_text');
+  const addBtn = document.getElementById('add-spec-row');
+
+  function addSpecRow(k, v) {
+    const row = document.createElement('div');
+    row.className = 'input-group input-group-sm spec-row';
+    row.innerHTML = `
+      <input type="text" class="form-control spec-key" placeholder="Spec name (e.g. Voltage)" value="${(k || '').replace(/"/g, '&quot;')}">
+      <input type="text" class="form-control spec-val" placeholder="Value (e.g. 5V DC)" value="${(v || '').replace(/"/g, '&quot;')}">
+      <button type="button" class="btn btn-outline-danger spec-del" title="Remove">×</button>
+    `;
+    row.querySelector('.spec-del').addEventListener('click', () => { row.remove(); syncJson(); });
+    row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', syncJson));
+    container.appendChild(row);
+  }
+
+  function syncJson() {
+    const obj = {};
+    container.querySelectorAll('.spec-row').forEach(row => {
+      const k = row.querySelector('.spec-key').value.trim();
+      const v = row.querySelector('.spec-val').value.trim();
+      if (k) obj[k] = v;
+    });
+    hiddenJson.value = JSON.stringify(obj);
+  }
+
+  try {
+    const initial = JSON.parse(hiddenJson.value || '{}');
+    const entries = Object.entries(initial);
+    if (entries.length) {
+      entries.forEach(([k, v]) => addSpecRow(k, String(v)));
+    } else {
+      addSpecRow('Operating Voltage', '');
+      addSpecRow('Package / Material', '');
+    }
+  } catch (e) {
+    addSpecRow('Operating Voltage', '');
+  }
+
+  addBtn.addEventListener('click', () => addSpecRow('', ''));
+  document.getElementById('pe-material-form').addEventListener('submit', syncJson);
+})();
+</script>
+{% endblock %}

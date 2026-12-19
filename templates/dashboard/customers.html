@@ -1,0 +1,18 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold text-white mb-4">Registered Customers</h1>
+<div class="pe-card p-3"><div class="table-responsive"><table class="table table-pe table-sm align-middle small mb-0">
+  <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th class="text-center">Orders</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+  <tbody>{% for c in customers %}<tr>
+    <td class="fw-bold text-white">{{ c.username }}</td>
+    <td>{{ c.get_full_name|default:"-" }}</td>
+    <td>{{ c.email|default:"-" }}</td>
+    <td>{% if c.is_superuser %}<span class="badge bg-warning text-dark">Superuser</span>{% elif c.is_staff %}<span class="badge bg-info text-dark">Staff</span>{% else %}Customer{% endif %}</td>
+    <td class="text-center">{{ c.order_count }}</td>
+    <td>{% if c.is_active %}<span class="badge bg-success bg-opacity-25 text-success">Active</span>{% else %}<span class="badge bg-danger">Suspended</span>{% endif %}</td>
+    <td>{{ c.date_joined|date:"d M Y" }}</td>
+    <td class="text-end">{% if not c.is_superuser %}<form action="{% url 'dashboard:customer_toggle' c.pk %}" method="post">{% csrf_token %}<button class="btn btn-outline-warning btn-sm py-0 px-2">{% if c.is_active %}Suspend{% else %}Activate{% endif %}</button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

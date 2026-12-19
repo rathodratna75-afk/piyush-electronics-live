@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.meta_title|default:product.name }} | {{ site_settings.brand_name }}{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.short_description }}{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.name|escapejs }}",
+  "sku": "{{ product.sku|escapejs }}",
+  "description": "{{ product.short_description|default:product.description|truncatechars:180|escapejs }}",
+  "category": "{{ product.category.name|escapejs }}",
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "INR",
+    "price": "{{ product.price }}",
+    "availability": "{% if product.in_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'storefront:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4 mb-5">
+    <!-- Gallery + Image Zoom -->
+    <div class="col-lg-5">
+      <div class="pe-zoom-box mb-3" id="pe-zoom-box">
+        <img id="pe-zoom-img"
+             src="{% if product.display_image_url %}{{ product.display_image_url }}{% else %}{% static 'img/showcase-boards.jpg' %}{% endif %}"
+             alt="{{ product.name }}">
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        {% with main_img=product.display_image_url %}
+          <img src="{% if main_img %}{{ main_img }}{% else %}{% static 'img/showcase-boards.jpg' %}{% endif %}"
+               data-src="{% if main_img %}{{ main_img }}{% else %}{% static 'img/showcase-boards.jpg' %}{% endif %}"
+               class="js-gallery-thumb rounded border border-info"
+               style="width:68px;height:68px;object-fit:cover;cursor:pointer;" alt="Main view">
+        {% endwith %}
+        {% for g in product.gallery.all %}
+          <img src="{{ g.image.url }}" data-src="{{ g.image.url }}"
+               class="js-gallery-thumb rounded border border-secondary border-opacity-50"
+               style="width:68px;height:68px;object-fit:cover;cursor:pointer;" alt="{{ g.alt_text|default:product.name }}">
+        {% endfor %}
+      </div>
+      <p class="small text-secondary mt-2 mb-0"><i class="bi bi-zoom-in me-1"></i>Hover over image to zoom</p>
+    </div>
+
+    <!-- Product Info -->
+    <div class="col-lg-7">
+      <div class="pe-card p-4 h-100">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <a href="{{ product.category.get_absolute_url }}" class="badge bg-info bg-opacity-25 text-info text-decoration-none">{{ product.category.name }}</a>
+          {% if product.brand %}<span class="badge bg-secondary bg-opacity-25 text-light">{{ product.brand.name }}</span>{% endif %}
+          <span class="small text-secondary ms-auto">SKU: <strong class="text-white">{{ product.sku }}</strong></span>
+        </div>
+
+        <h1 class="h3 fw-bold text-white mb-2">{{ product.name }}</h1>
+
+        <div class="d-flex align-items-center gap-3 mb-3 small">
+          {% if product.review_count > 0 %}
+            <span class="text-warning fw-semibold"><i class="bi bi-star-fill me-1"></i>{{ product.rating_avg }} / 5 ({{ product.review_count }} review{{ product.review_count|pluralize }})</span>
+          {% else %}
+            <span class="text-secondary">No customer reviews yet</span>
+          {% endif %}
+          {% if product.hsn_code %}<span class="text-secondary">HSN: {{ product.hsn_code }}</span>{% endif %}
+        </div>
+
+        <div class="d-flex align-items-baseline gap-3 mb-3">
+          <span class="display-6 fw-bold text-info">₹{{ product.price|floatformat:2 }}</span>
+          {% if product.mrp > product.price %}
+            <span class="h5 text-secondary text-decoration-line-through">₹{{ product.mrp|floatformat:2 }}</span>
+            <span class="badge bg-success bg-opacity-25 text-success">Save {{ product.discount_pct }}%</span>
+          {% endif %}
+        </div>
+        <p class="small text-secondary mb-3">
+          {% if site_settings.gst_enabled %}
+            Prices shown before GST ({{ site_settings.gst_rate }}% GST calculated at checkout based on delivery state).
+          {% else %}
+            Prices shown in INR (GST billing can be enabled in Admin settings when required).
+          {% endif %}
+        </p>
+
+        <!-- Stock Status -->
+        <div class="mb-4">
+          {% if product.stock_qty <= 0 %}
+            <div class="alert alert-danger py-2 px-3 small mb-0"><i class="bi bi-x-octagon me-2"></i><strong>Out of Stock:</strong> This item is currently unavailable for purchase.</div>
+          {% elif product.is_low_stock %}
+            <span class="badge bg-warning bg-opacity-25 text-warning py-2 px-3"><i class="bi bi-exclamation-triangle me-1"></i>Low Stock — Only {{ product.stock_qty }} unit{{ product.stock_qty|pluralize }} remaining</span>
+          {% else %}
+            <span class="badge bg-success bg-opacity-25 text-success py-2 px-3"><i class="bi bi-check-circle me-1"></i>In Stock ({{ product.stock_qty }} units available)</span>
+          {% endif %}
+        </div>
+
+        <!-- Add to Cart / Buy Now / Wishlist -->
+        {% if product.in_stock %}
+        <form action="{% url 'cart:add' product.id %}" method="post" class="js-add-to-cart mb-4">
+          {% csrf_token %}
+          <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+            <div class="input-group" style="width:140px;">
+              <button type="button" class="btn btn-outline-secondary js-qty-btn" data-target="pdp-qty" data-step="-1">−</button>
+              <input type="number" id="pdp-qty" name="quantity" class="form-control text-center" value="1" min="1" max="{{ product.stock_qty }}">
+              <button type="button" class="btn btn-outline-secondary js-qty-btn" data-target="pdp-qty" data-step="1">+</button>
+            </div>
+            <button type="submit" class="btn btn-pe-primary flex-grow-1">
+              <i class="bi bi-cart-plus me-2"></i>Add to Cart
+            </button>
+            <button type="submit" name="buy_now" value="1" class="btn btn-pe-outline">
+              <i class="bi bi-lightning-charge me-1"></i>Buy Now
+            </button>
+            <button type="button"
+                    class="btn btn-outline-secondary js-wish-toggle {% if is_wishlisted %}active text-danger border-danger{% endif %}"
+                    data-url="{% url 'catalog:toggle_wishlist' product.id %}"
+                    title="Add to Wishlist">
+              <i class="bi {% if is_wishlisted %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+            </button>
+          </div>
+        </form>
+        {% else %}
+          <div class="d-flex gap-2 mb-4">
+            <button class="btn btn-secondary flex-grow-1" disabled>Out of Stock</button>
+            <button type="button"
+                    class="btn btn-outline-secondary js-wish-toggle {% if is_wishlisted %}active text-danger border-danger{% endif %}"
+                    data-url="{% url 'catalog:toggle_wishlist' product.id %}">
+              <i class="bi {% if is_wishlisted %}bi-heart-fill{% else %}bi-heart{% endif %} me-1"></i>Save to Wishlist
+            </button>
+          </div>
+        {% endif %}
+
+        <!-- Delivery Info -->
+        <div class="p-3 rounded border border-info border-opacity-25 bg-dark bg-opacity-50 small">
+          <div class="row g-2">
+            <div class="col-sm-6"><i class="bi bi-truck text-info me-2"></i>Pan-India shipping (Free above ₹{{ site_settings.free_shipping_threshold|floatformat:0 }})</div>
+            <div class="col-sm-6"><i class="bi bi-cash-coin text-info me-2"></i>{% if site_settings.cod_enabled %}COD available (+₹{{ site_settings.cod_fee|floatformat:0 }}){% else %}Prepaid orders only{% endif %}</div>
+            <div class="col-sm-6"><i class="bi bi-shield-lock text-info me-2"></i>Razorpay Test Mode / Backend Verified</div>
+            <div class="col-sm-6"><i class="bi bi-arrow-repeat text-info me-2"></i><a href="{% url 'storefront:policy' 'return-refund' %}">View Return & Refund Policy</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Description & Specs -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-6">
+      <div class="pe-card p-4 h-100">
+        <h4 class="h5 fw-bold text-white mb-3"><i class="bi bi-file-text text-info me-2"></i>Product Description</h4>
+        <div class="text-secondary small" style="white-space: pre-line; line-height: 1.75;">{{ product.description }}</div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="pe-card p-4 h-100">
+        <h4 class="h5 fw-bold text-white mb-3"><i class="bi bi-cpu text-info me-2"></i>Technical Specifications</h4>
+        {% if product.specifications %}
+          <div class="table-responsive">
+            <table class="table table-pe table-sm mb-0 small">
+              <tbody>
+                {% for key, val in product.specifications.items %}
+                <tr>
+                  <th class="text-info w-40">{{ key }}</th>
+                  <td>{{ val }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="small text-secondary mb-0">Standard specifications will be updated by the administrator.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Reviews -->
+  <section class="pe-card p-4 mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <h4 class="h5 fw-bold text-white mb-0"><i class="bi bi-star text-warning me-2"></i>Customer Reviews ({{ reviews.count }})</h4>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        {% if reviews %}
+          {% for rev in reviews %}
+          <div class="border-bottom border-secondary border-opacity-25 pb-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-warning">{% for i in "12345" %}{% if forloop.counter <= rev.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+              <span class="small text-secondary">{{ rev.created_at|date:"d M Y" }}</span>
+            </div>
+            <div class="fw-semibold text-white small mb-1">
+              {{ rev.title|default:"Customer Feedback" }}
+              {% if rev.is_verified_purchase %}<span class="badge bg-success bg-opacity-25 text-success ms-1">Verified Purchase</span>{% endif %}
+            </div>
+            <p class="small text-secondary mb-1">{{ rev.comment }}</p>
+            <div class="small text-info">— {{ rev.user.first_name|default:rev.user.username }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="small text-secondary mb-0">No reviews submitted for this product yet. Share your honest experience once you have tested it.</p>
+        {% endif %}
+      </div>
+      <div class="col-lg-5">
+        <div class="p-3 rounded border border-info border-opacity-25 bg-dark bg-opacity-50">
+          <h6 class="fw-bold text-white mb-3">{% if user_review %}Update Your Review{% else %}Write a Review{% endif %}</h6>
+          {% if user.is_authenticated %}
+            <form action="{% url 'catalog:submit_review' product.slug %}" method="post">
+              {% csrf_token %}
+              <div class="mb-2">
+                <label class="form-label">Rating</label>
+                <select name="rating" class="form-select form-select-sm">
+                  <option value="5">5 ★ — Excellent</option>
+                  <option value="4">4 ★ — Good</option>
+                  <option value="3">3 ★ — Average</option>
+                  <option value="2">2 ★ — Below Average</option>
+                  <option value="1">1 ★ — Poor</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Title</label>
+                <input type="text" name="title" value="{{ user_review.title|default:'' }}" class="form-control form-control-sm" placeholder="Summary">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Review</label>
+                <textarea name="comment" rows="3" class="form-control form-control-sm" required placeholder="Share your real testing experience...">{{ user_review.comment|default:'' }}</textarea>
+              </div>
+              <button type="submit" class="btn btn-pe-primary btn-sm w-100">Submit Review</button>
+            </form>
+          {% else %}
+            <p class="small text-secondary mb-2">Please sign in to submit a customer review.</p>
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-pe-outline btn-sm">Sign In to Review</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Products -->
+  {% if related_products %}
+  <section>
+    <div class="pe-section-head">
+      <h2 class="pe-section-title">Related Products</h2>
+      <a href="{{ product.category.get_absolute_url }}" class="btn btn-pe-outline btn-sm">View Category →</a>
+    </div>
+    <div class="row g-3">
+      {% for rp in related_products %}
+        <div class="col-6 col-md-4 col-lg-3">{% include 'partials/product_card.html' with product=rp %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

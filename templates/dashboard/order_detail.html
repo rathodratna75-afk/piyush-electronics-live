@@ -1,0 +1,41 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 fw-bold text-white mb-0">Order {{ order.order_number }}</h1>
+  <a href="{% url 'orders:invoice' order.order_number %}" target="_blank" class="btn btn-pe-outline btn-sm">Generate GST Invoice</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="pe-card p-4 mb-4">
+      <h6 class="fw-bold text-white mb-3">Order Items</h6>
+      <table class="table table-pe table-sm small mb-0">
+        <thead><tr><th>Product</th><th>SKU</th><th class="text-center">Qty</th><th class="text-end">Total</th></tr></thead>
+        <tbody>{% for item in order.items.all %}<tr><td class="text-white">{{ item.product_name }}</td><td>{{ item.sku }}</td><td class="text-center">{{ item.quantity }}</td><td class="text-end text-info">₹{{ item.line_total|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+      </table>
+      <div class="text-end fw-bold text-white mt-3">Grand Total: <span class="text-info">₹{{ order.total_amount|floatformat:2 }}</span></div>
+    </div>
+    <div class="pe-card p-4 small">
+      <h6 class="fw-bold text-white mb-2">Customer & Shipping Info</h6>
+      <div class="text-white fw-semibold">{{ order.full_name }} ({{ order.email }} • {{ order.phone }})</div>
+      <div class="text-secondary">{{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}, {{ order.city }}, {{ order.state }} — {{ order.pin_code }}</div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="pe-card p-4">
+      <h6 class="fw-bold text-white mb-3">Update Status & Tracking</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3"><label class="form-label">Status</label>
+          <select name="status" class="form-select form-select-sm">{% for val, label in status_choices %}<option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </div>
+        <div class="mb-3"><label class="form-label">Courier Name</label><input type="text" name="courier_name" value="{{ order.courier_name }}" class="form-control form-control-sm"></div>
+        <div class="mb-3"><label class="form-label">Tracking Number</label><input type="text" name="tracking_number" value="{{ order.tracking_number }}" class="form-control form-control-sm"></div>
+        <div class="mb-3"><label class="form-label">Note (recorded in history)</label><textarea name="note" rows="2" class="form-control form-control-sm"></textarea></div>
+        <button class="btn btn-pe-primary btn-sm w-100">Save Order Update</button>
+      </form>
+      <p class="small text-secondary mt-3 mb-0">Setting status to Cancelled or Refunded automatically restores deducted stock back into inventory.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

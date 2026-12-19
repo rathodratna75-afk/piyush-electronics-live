@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}FAQs | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:860px;">
+  <h1 class="h2 fw-bold text-white mb-4">Frequently Asked Questions</h1>
+  <div class="accordion" id="faqAcc">
+    <div class="accordion-item bg-transparent border border-info border-opacity-25 mb-2">
+      <h2 class="accordion-header"><button class="accordion-button bg-dark text-white" data-bs-toggle="collapse" data-bs-target="#f1">How do I place an order or enquire about components?</button></h2>
+      <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc"><div class="accordion-body small text-secondary">Browse the catalogue, add items to your cart, and check out via Cash on Delivery or online payment (when configured). For bulk orders or assistance, call or WhatsApp us at <strong>{{ site_settings.support_phone }}</strong>.</div></div>
+    </div>
+    <div class="accordion-item bg-transparent border border-info border-opacity-25 mb-2">
+      <h2 class="accordion-header"><button class="accordion-button collapsed bg-dark text-white" data-bs-toggle="collapse" data-bs-target="#f2">Is Razorpay running in live or test mode?</button></h2>
+      <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body small text-secondary">Razorpay is strictly configured for <strong>test mode</strong> until business verification, payment-provider approval, and required compliance checks are complete. Card numbers, CVVs, and UPI PINs are never stored on our servers.</div></div>
+    </div>
+    <div class="accordion-item bg-transparent border border-info border-opacity-25 mb-2">
+      <h2 class="accordion-header"><button class="accordion-button collapsed bg-dark text-white" data-bs-toggle="collapse" data-bs-target="#f3">How can I track or cancel my order?</button></h2>
+      <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body small text-secondary">Visit <a href="{% url 'orders:track' %}">Track Order</a> with your Order ID and email. Logged-in customers can cancel orders in Pending, Confirmed, or Processing state directly from their Order History, automatically restoring stock.</div></div>
+    </div>
+    <div class="accordion-item bg-transparent border border-info border-opacity-25">
+      <h2 class="accordion-header"><button class="accordion-button collapsed bg-dark text-white" data-bs-toggle="collapse" data-bs-target="#f4">How does GST billing work?</button></h2>
+      <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body small text-secondary">GST (CGST/SGST or IGST) is applied only when enabled in the administrator's tax settings along with a valid GSTIN and tax rate. Printable GST-compatible invoices are available for every order.</div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

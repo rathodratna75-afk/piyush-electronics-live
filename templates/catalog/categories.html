@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}All Categories | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <h1 class="h2 fw-bold text-white mb-1">All Electronics Categories</h1>
+    <p class="text-secondary small mb-0">Browse {{ categories.count }} structured categories across development boards, components, robotics, and tools.</p>
+  </div>
+  <div class="row g-3">
+    {% for cat in categories %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <a href="{{ cat.get_absolute_url }}" class="pe-card pe-card-hover p-4 d-flex flex-column h-100 text-decoration-none">
+        <div class="pe-cat-icon mb-3"><i class="bi {{ cat.icon_class }}"></i></div>
+        <h6 class="fw-bold text-white mb-1">{{ cat.name }}</h6>
+        <p class="small text-secondary flex-grow-1 mb-2">{{ cat.description|truncatechars:90 }}</p>
+        <div class="small text-info fw-semibold">{{ cat.product_count }} product{{ cat.product_count|pluralize }} →</div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

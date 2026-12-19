@@ -1,0 +1,53 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="h3 fw-bold text-white mb-0">Product Management ({{ total_products }})</h1></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'dashboard:products_export_csv' %}" class="btn btn-pe-outline btn-sm"><i class="bi bi-download me-1"></i>Export CSV</a>
+    <a href="{% url 'dashboard:products_import_csv' %}" class="btn btn-pe-outline btn-sm"><i class="bi bi-upload me-1"></i>Import CSV</a>
+    <a href="{% url 'dashboard:add_material' %}" class="btn btn-pe-primary btn-sm">+ Add Material</a>
+  </div>
+</div>
+
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+  <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="max-width:300px;" placeholder="Search name, SKU, category...">
+  <select name="stock" class="form-select form-select-sm" style="max-width:170px;">
+    <option value="">All Stock Levels</option>
+    <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>Low Stock</option>
+    <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>Out of Stock</option>
+  </select>
+  <button class="btn btn-pe-outline btn-sm">Filter</button>
+</form>
+
+<div class="pe-card p-3">
+  <div class="table-responsive">
+    <table class="table table-pe table-hover table-sm align-middle small mb-0">
+      <thead><tr><th>SKU</th><th>Name</th><th>Category</th><th class="text-end">Price</th><th class="text-end">Stock</th><th>Flags</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for p in page_obj %}
+        <tr>
+          <td class="text-secondary">{{ p.sku }}</td>
+          <td class="fw-semibold text-white">{{ p.name }}</td>
+          <td>{{ p.category.name }}</td>
+          <td class="text-end text-info fw-bold">₹{{ p.price|floatformat:2 }}</td>
+          <td class="text-end {% if p.stock_qty == 0 %}text-danger fw-bold{% elif p.is_low_stock %}text-warning fw-bold{% endif %}">{{ p.stock_qty }}</td>
+          <td>{% if p.is_demo %}<span class="badge bg-warning bg-opacity-25 text-warning">DEMO</span>{% endif %} {% if not p.is_active %}<span class="badge bg-danger">Hidden</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'dashboard:product_edit' p.pk %}" class="btn btn-pe-outline btn-sm py-0 px-2">Edit</a>
+            <form action="{% url 'dashboard:product_delete' p.pk %}" method="post" class="d-inline" onsubmit="return confirm('Delete {{ p.sku }}?');">{% csrf_token %}<button class="btn btn-outline-danger btn-sm py-0 px-2">Del</button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if page_obj.has_other_pages %}
+<nav class="mt-3"><ul class="pagination pagination-sm">
+  {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?q={{ q }}&stock={{ stock_filter }}&page={{ page_obj.previous_page_number }}">Prev</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+  {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?q={{ q }}&stock={{ stock_filter }}&page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

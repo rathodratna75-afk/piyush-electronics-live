@@ -1,0 +1,71 @@
+{% load static %}
+<div class="pe-card pe-card-hover pe-product-card">
+  <div class="pe-product-img-wrap">
+    <a href="{{ product.get_absolute_url }}">
+      {% if product.display_image_url %}
+        <img src="{{ product.display_image_url }}" alt="{{ product.name }}" loading="lazy">
+      {% else %}
+        <img src="{% static 'img/showcase-boards.jpg' %}" alt="{{ product.name }}" loading="lazy">
+      {% endif %}
+    </a>
+    {% if product.discount_pct > 0 %}
+      <span class="pe-badge-discount">{{ product.discount_pct }}% OFF</span>
+    {% endif %}
+    <button type="button"
+            class="pe-wish-btn js-wish-toggle {% if wishlist_ids and product.id in wishlist_ids %}active{% endif %}"
+            data-url="{% url 'catalog:toggle_wishlist' product.id %}"
+            aria-label="Toggle wishlist for {{ product.name }}">
+      <i class="bi {% if wishlist_ids and product.id in wishlist_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+    </button>
+  </div>
+
+  <div class="p-3 d-flex flex-column flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
+      <span class="small text-info text-truncate" style="font-size:0.72rem;">{{ product.category.name }}</span>
+      <span class="small text-secondary" style="font-size:0.7rem;">{{ product.sku }}</span>
+    </div>
+
+    <a href="{{ product.get_absolute_url }}" class="pe-product-title text-decoration-none mb-2">
+      {{ product.name }}
+    </a>
+
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <span class="pe-price-inr">₹{{ product.price|floatformat:0 }}</span>
+      {% if product.mrp > product.price %}
+        <span class="pe-mrp-inr">₹{{ product.mrp|floatformat:0 }}</span>
+      {% endif %}
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center small mb-3" style="font-size:0.76rem;">
+      {% if product.stock_qty <= 0 %}
+        <span class="text-danger fw-semibold"><i class="bi bi-x-circle me-1"></i>Out of Stock</span>
+      {% elif product.is_low_stock %}
+        <span class="text-warning fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>Only {{ product.stock_qty }} left</span>
+      {% else %}
+        <span class="text-success fw-semibold"><i class="bi bi-check-circle me-1"></i>In Stock</span>
+      {% endif %}
+
+      {% if product.review_count > 0 %}
+        <span class="text-warning"><i class="bi bi-star-fill me-1"></i>{{ product.rating_avg }} ({{ product.review_count }})</span>
+      {% else %}
+        <span class="text-secondary">No reviews yet</span>
+      {% endif %}
+    </div>
+
+    <div class="mt-auto">
+      {% if product.in_stock %}
+        <form action="{% url 'cart:add' product.id %}" method="post" class="js-add-to-cart">
+          {% csrf_token %}
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="btn btn-pe-primary btn-sm w-100">
+            <i class="bi bi-cart-plus me-1"></i>Add to Cart
+          </button>
+        </form>
+      {% else %}
+        <button type="button" class="btn btn-secondary btn-sm w-100 disabled" disabled>
+          Out of Stock
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</div>

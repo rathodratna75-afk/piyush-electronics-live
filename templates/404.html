@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found (404) | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="pe-card p-5 mx-auto" style="max-width:540px;">
+    <h1 class="display-2 fw-bold text-info mb-2">404</h1>
+    <h4 class="text-white mb-3">Circuit Break — Page Not Found</h4>
+    <p class="text-secondary mb-4">The page or product link you requested does not exist or has been moved.</p>
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{% url 'storefront:home' %}" class="btn btn-pe-primary">Back to Home</a>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-pe-outline">Browse Catalogue</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

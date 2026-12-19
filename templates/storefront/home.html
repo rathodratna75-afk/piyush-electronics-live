@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ site_settings.brand_name }} — {{ site_settings.tagline }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Hero Banner -->
+  {% with banner=banners.first %}
+  <section class="pe-hero mb-5">
+    <img src="{% if banner and banner.display_image_url %}{{ banner.display_image_url }}{% else %}{% static 'img/hero-electronics.jpg' %}{% endif %}"
+         alt="Electronic components, microcontrollers, sensors, and IoT modules"
+         class="pe-hero-bg">
+    <div class="pe-hero-overlay"></div>
+    <div class="pe-hero-content">
+      <span class="pe-kicker"><i class="bi bi-lightning-charge-fill"></i>{% if banner %}{{ banner.badge_text }}{% else %}INDIAN ELECTRONICS PLATFORM{% endif %}</span>
+      <h1>
+        {% if banner %}{{ banner.title }}{% else %}Powering Innovation, <span class="pe-hero-highlight">Connecting Ideas.</span>{% endif %}
+      </h1>
+      <p class="text-light text-opacity-75 mb-4">
+        {% if banner %}{{ banner.subtitle }}{% else %}Explore microcontrollers, ESP32 IoT modules, precision sensors, robotics kits, and prototyping tools in one fast platform.{% endif %}
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% if banner %}{{ banner.cta_url }}{% else %}{% url 'catalog:product_list' %}{% endif %}" class="btn btn-pe-primary btn-lg">
+          <i class="bi bi-cpu me-2"></i>{% if banner %}{{ banner.cta_label }}{% else %}Browse {{ total_products }}+ Products{% endif %}
+        </a>
+        <a href="{% url 'catalog:categories' %}" class="btn btn-pe-outline btn-lg">
+          Shop by Category
+        </a>
+      </div>
+      <div class="d-flex flex-wrap gap-4 mt-4 small text-light text-opacity-75">
+        <span><i class="bi bi-check2-circle text-info me-1"></i>{% if total_products %}{{ total_products }} Products Live{% else %}Fresh Storefront Ready{% endif %}</span>
+        <span><i class="bi bi-check2-circle text-info me-1"></i>{{ categories.count }} Categories</span>
+        <span><i class="bi bi-telephone text-info me-1"></i>{{ site_settings.support_phone }}</span>
+      </div>
+    </div>
+  </section>
+  {% endwith %}
+
+  <!-- Shop by Category -->
+  <section class="mb-5">
+    <div class="pe-section-head">
+      <div>
+        <h2 class="pe-section-title">Shop by Category</h2>
+        <p class="pe-section-sub">Navigate all {{ categories.count }} electronics & embedded engineering categories</p>
+      </div>
+      <a href="{% url 'catalog:categories' %}" class="btn btn-pe-outline btn-sm">View All →</a>
+    </div>
+    <div class="row g-3">
+      {% for cat in categories|slice:":12" %}
+      <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        <a href="{{ cat.get_absolute_url }}" class="pe-card pe-card-hover pe-cat-tile text-decoration-none">
+          <div class="pe-cat-icon"><i class="bi {{ cat.icon_class }}"></i></div>
+          <div class="fw-semibold small text-light">{{ cat.name }}</div>
+          <div class="small text-secondary" style="font-size:0.72rem;">{{ cat.active_count }} items</div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="mb-5">
+    <div class="pe-section-head">
+      <div>
+        <h2 class="pe-section-title">Featured Products</h2>
+        <p class="pe-section-sub">Curated development boards, sensors, and maker essentials</p>
+      </div>
+      <a href="{% url 'catalog:product_list' %}?tag=featured" class="btn btn-pe-outline btn-sm">See All →</a>
+    </div>
+    {% if featured_products %}
+      <div class="row g-3">
+        {% for product in featured_products %}
+          <div class="col-6 col-md-4 col-lg-3">{% include 'partials/product_card.html' with product=product %}</div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pe-card p-5 text-center">
+        <i class="bi bi-box-seam fs-1 text-info d-block mb-2"></i>
+        <h5 class="fw-bold mb-1">{% if total_products %}No featured products selected yet{% else %}Storefront is Ready for Your Materials!{% endif %}</h5>
+        <p class="small text-secondary mb-3">
+          {% if total_products %}Mark items as Featured in the Admin Portal to highlight them here.{% else %}Add your first electronic component, board, or kit with images, description, specifications, and price.{% endif %}
+        </p>
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'dashboard:add_material' %}" class="btn btn-pe-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Your First Material</a>
+        {% else %}
+          <a href="{% url 'storefront:contact' %}" class="btn btn-pe-outline btn-sm"><i class="bi bi-telephone me-1"></i>Contact Us ({{ site_settings.support_phone }})</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Dual Showcase Promo Banners -->
+  <section class="mb-5">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="pe-card pe-promo-dark overflow-hidden position-relative p-4 d-flex align-items-center" style="min-height: 210px;">
+          <img src="{% static 'img/showcase-boards.jpg' %}" alt="Microcontroller boards" class="position-absolute end-0 top-0 h-100 opacity-50" style="width:58%;object-fit:cover;">
+          <div class="position-relative" style="max-width:65%;z-index:2;">
+            <span class="badge bg-info text-dark mb-2">DEV BOARDS</span>
+            <h4 class="fw-bold text-white">Arduino, ESP32 & RPi</h4>
+            <p class="small text-light text-opacity-75 mb-3">Ready for Wi-Fi, BLE, and embedded prototyping projects.</p>
+            <a href="{% url 'catalog:product_list' %}?category=esp32-boards" class="btn btn-pe-primary btn-sm">Explore Boards</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="pe-card pe-promo-dark overflow-hidden position-relative p-4 d-flex align-items-center" style="min-height: 210px;">
+          <img src="{% static 'img/showcase-sensors.jpg' %}" alt="Sensors and robotics" class="position-absolute end-0 top-0 h-100 opacity-50" style="width:58%;object-fit:cover;">
+          <div class="position-relative" style="max-width:65%;z-index:2;">
+            <span class="badge bg-warning text-dark mb-2">ROBOTICS & IOT</span>
+            <h4 class="fw-bold text-white">Sensors, Relays & Kits</h4>
+            <p class="small text-light text-opacity-75 mb-3">Build autonomous bots, smart home nodes, and lab setups.</p>
+            <a href="{% url 'catalog:product_list' %}?category=sensors" class="btn btn-pe-outline btn-sm">Explore Sensors</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Best-Selling Products -->
+  {% if bestselling_products %}
+  <section class="mb-5">
+    <div class="pe-section-head">
+      <div>
+        <h2 class="pe-section-title">Best-Selling Picks</h2>
+        <p class="pe-section-sub">Popular prototyping modules and components in our catalogue</p>
+      </div>
+      <a href="{% url 'catalog:product_list' %}?tag=bestseller" class="btn btn-pe-outline btn-sm">View Best Sellers →</a>
+    </div>
+    <div class="row g-3">
+      {% for product in bestselling_products %}
+        <div class="col-6 col-md-4 col-lg-3">{% include 'partials/product_card.html' with product=product %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- New Arrivals -->
+  {% if new_arrivals %}
+  <section class="mb-5">
+    <div class="pe-section-head">
+      <div>
+        <h2 class="pe-section-title">New Arrivals</h2>
+        <p class="pe-section-sub">Recently added electronics hardware and accessories</p>
+      </div>
+      <a href="{% url 'catalog:product_list' %}?tag=new" class="btn btn-pe-outline btn-sm">See New Arrivals →</a>
+    </div>
+    <div class="row g-3">
+      {% for product in new_arrivals %}
+        <div class="col-6 col-md-4 col-lg-3">{% include 'partials/product_card.html' with product=product %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Special Offers -->
+  {% if special_offers %}
+  <section class="mb-5">
+    <div class="pe-section-head">
+      <div>
+        <h2 class="pe-section-title">Special Offers</h2>
+        <p class="pe-section-sub">Limited-time deals on electronics components and development boards</p>
+      </div>
+      <a href="{% url 'catalog:product_list' %}?tag=offers" class="btn btn-pe-outline btn-sm">All Offers →</a>
+    </div>
+    <div class="row g-3">
+      {% for product in special_offers %}
+        <div class="col-6 col-md-4 col-lg-3">{% include 'partials/product_card.html' with product=product %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Recommended Products -->
+  {% if recommended_products %}
+  <section class="mb-5">
+    <div class="pe-section-head">
+      <div>
+        <h2 class="pe-section-title">Recommended for Makers</h2>
+        <p class="pe-section-sub">In-stock components ready for rapid prototyping</p>
+      </div>
+      <a href="{% url 'catalog:product_list' %}?availability=in_stock" class="btn btn-pe-outline btn-sm">Shop In Stock →</a>
+    </div>
+    <div class="row g-3">
+      {% for product in recommended_products %}
+        <div class="col-6 col-md-4 col-lg-3">{% include 'partials/product_card.html' with product=product %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Why Shop With Us -->
+  <section class="mb-5">
+    <div class="pe-section-head">
+      <div>
+        <h2 class="pe-section-title">Why Shop With {{ site_settings.brand_name }}?</h2>
+        <p class="pe-section-sub">Built for reliability, transparent inventory, and Indian makers</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-6 col-lg-3">
+        <div class="pe-card p-4 h-100">
+          <i class="bi bi-cpu-fill fs-2 text-info mb-2 d-block"></i>
+          <h6 class="fw-bold text-white">Easy Material Management</h6>
+          <p class="small text-secondary mb-0">Add components with photos, descriptions, specs, and live stock across 24 categories.</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="pe-card p-4 h-100">
+          <i class="bi bi-shield-check fs-2 text-info mb-2 d-block"></i>
+          <h6 class="fw-bold text-white">Verified Checkout Security</h6>
+          <p class="small text-secondary mb-0">Backend Razorpay HMAC verification, zero card/CVV storage, and CSRF protection.</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="pe-card p-4 h-100">
+          <i class="bi bi-box-seam fs-2 text-info mb-2 d-block"></i>
+          <h6 class="fw-bold text-white">Live Stock Synchronization</h6>
+          <p class="small text-secondary mb-0">Atomic inventory deduction prevents overselling and records full audit history.</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="pe-card p-4 h-100">
+          <i class="bi bi-receipt fs-2 text-info mb-2 d-block"></i>
+          <h6 class="fw-bold text-white">GST-Ready Invoices</h6>
+          <p class="small text-secondary mb-0">Printable tax-compliant invoice layouts applying GST only when configured by admin.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Reviews (Authentic Only — NO Fake Reviews) -->
+  <section class="mb-5">
+    <div class="pe-section-head">
+      <div>
+        <h2 class="pe-section-title">Customer Reviews</h2>
+        <p class="pe-section-sub">Only genuine customer-submitted reviews appear here — never fabricated testimonials</p>
+      </div>
+    </div>
+    {% if recent_reviews %}
+      <div class="row g-3">
+        {% for rev in recent_reviews %}
+        <div class="col-md-4">
+          <div class="pe-card p-3 h-100">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-warning">{% for i in "12345" %}{% if forloop.counter <= rev.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+              {% if rev.is_verified_purchase %}<span class="badge bg-success bg-opacity-25 text-success">Verified</span>{% endif %}
+            </div>
+            <h6 class="fw-semibold text-white mb-1">{{ rev.title|default:rev.product.name }}</h6>
+            <p class="small text-secondary mb-2">{{ rev.comment }}</p>
+            <div class="small text-info">— {{ rev.user.first_name|default:rev.user.username }} on <a href="{{ rev.product.get_absolute_url }}">{{ rev.product.name }}</a></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pe-card p-4 text-center">
+        <i class="bi bi-chat-square-text fs-2 text-info mb-2 d-block"></i>
+        <h6 class="text-white fw-semibold mb-1">No customer reviews yet</h6>
+        <p class="small text-secondary mb-3">
+          In line with our transparency commitment, we do not generate fake customer reviews.
+          Signed-in customers can post genuine feedback directly on any product page.
+        </p>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-pe-outline btn-sm">Explore Products</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Newsletter Subscription -->
+  <section class="pe-card p-4 p-md-5 text-center" style="border-color: rgba(34,211,238,0.35);">
+    <span class="pe-kicker mb-2"><i class="bi bi-envelope-paper"></i> STAY UPDATED</span>
+    <h3 class="fw-bold text-white mt-2">Join the Maker Dispatch</h3>
+    <p class="text-secondary small mx-auto mb-4" style="max-width:520px;">
+      Subscribe for new product arrivals, microcontroller guides, and special offers from {{ site_settings.brand_name }}.
+    </p>
+    <form action="{% url 'storefront:newsletter_subscribe' %}" method="post" class="d-flex justify-content-center gap-2 flex-wrap mx-auto" style="max-width:500px;">
+      {% csrf_token %}
+      <input type="email" name="email" class="form-control flex-grow-1" placeholder="Enter your email address" required>
+      <button type="submit" class="btn btn-pe-primary px-4">Subscribe</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
