@@ -1,0 +1,11 @@
+Django>=5.1,<6.1
+djangorestframework>=3.15
+Pillow>=10.4
+python-dotenv>=1.0
+razorpay>=1.4
+whitenoise>=6.7
+gunicorn>=22.0
+dj-database-url>=2.3
+# Modern PostgreSQL driver (binary wheel works cleanly on Linux/Python 3.10-3.13):
+psycopg[binary]>=3.2
+
