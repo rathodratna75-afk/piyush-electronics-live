@@ -19,10 +19,10 @@ class SiteSettings(models.Model):
     business_address = models.TextField(blank=True)
     business_hours = models.CharField(max_length=120, default='Mon – Sat, 10:00 AM – 7:00 PM IST')
 
-    gst_enabled = models.BooleanField(default=False, help_text='Enable only when GST registration and tax rules are active')
+    gst_enabled = models.BooleanField(default=True, help_text='Enable only when GST registration and tax rules are active')
     gstin = models.CharField(max_length=30, blank=True)
     business_state = models.CharField(max_length=80, default='Maharashtra')
-    gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('18.00'))
+    gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('14.00'))
 
     free_shipping_threshold = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('999.00'))
     flat_shipping_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('60.00'))

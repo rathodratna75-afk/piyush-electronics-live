@@ -263,3 +263,30 @@ class PiyushElectronicsWorkflowTests(TestCase):
         self.assertEqual(oled.display_image_url, img_url)
         detail = self.client.get(oled.get_absolute_url())
         self.assertContains(detail, img_url)
+
+    def test_pwa_endpoints_and_100_materials_seed_with_14_gst(self):
+        from django.core.management import call_command
+
+        m = self.client.get(reverse('storefront:manifest'))
+        self.assertEqual(m.status_code, 200)
+        self.assertIn('application/manifest+json', m['Content-Type'])
+        self.assertContains(m, 'PIYUSH ELECTRONICS')
+        self.assertContains(m, 'icon-512.png')
+
+        sw = self.client.get(reverse('storefront:service_worker'))
+        self.assertEqual(sw.status_code, 200)
+        self.assertEqual(sw['Service-Worker-Allowed'], '/')
+
+        off = self.client.get(reverse('storefront:offline'))
+        self.assertEqual(off.status_code, 200)
+
+        call_command('seed_100_materials')
+        # Re-run to confirm idempotency
+        call_command('seed_100_materials')
+        self.assertEqual(Product.objects.filter(sku__startswith='PE-').count(), 100)
+        site = SiteSettings.get_solo()
+        self.assertTrue(site.gst_enabled)
+        self.assertEqual(site.gst_rate, Decimal('14.00'))
+        sample = Product.objects.get(sku='PE-001')
+        self.assertEqual(sample.effective_gst_rate, Decimal('14.00'))
+        self.assertEqual(sample.price_with_gst, (sample.price * Decimal('1.14')).quantize(Decimal('0.01')))

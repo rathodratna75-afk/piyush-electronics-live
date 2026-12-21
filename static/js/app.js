@@ -185,4 +185,28 @@
       input.form.submit();
     }
   });
+
+  // PWA Install App Prompt (Android Chrome / Desktop + iOS instructions)
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    document.querySelectorAll('.js-pwa-install').forEach(btn => btn.classList.remove('d-none'));
+  });
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.js-pwa-install');
+    if (!btn) return;
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
+    } else {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      showToast(
+        isIOS
+          ? 'On iPhone/iPad: tap Share (⬆️) → "Add to Home Screen" to install PIYUSH ELECTRONICS.'
+          : 'In Chrome menu (⋮), tap "Add to Home screen" or "Install app" to install PIYUSH ELECTRONICS.',
+        'info'
+      );
+    }
+  });
 })();

@@ -1,8 +1,10 @@
+import json
 from django.conf import settings
 from django.contrib import messages
 from django.db.models import Count
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.templatetags.static import static
 from django.views.decorators.http import require_POST
 from catalog.models import Category, Product, Review
 from .models import ContactMessage, NewsletterSubscriber, SiteBanner, SiteSettings
@@ -117,6 +119,114 @@ def robots_txt(request):
         f'Sitemap: {settings.SITE_URL}/sitemap.xml',
     ]
     return HttpResponse('\n'.join(lines), content_type='text/plain')
+
+
+def manifest_webmanifest(request):
+    site = SiteSettings.get_solo()
+    manifest = {
+        'name': site.brand_name,
+        'short_name': 'Piyush Elec',
+        'description': site.tagline,
+        'start_url': '/',
+        'scope': '/',
+        'display': 'standalone',
+        'orientation': 'portrait-primary',
+        'background_color': '#f3f7fc',
+        'theme_color': '#0284c7',
+        'icons': [
+            {
+                'src': static('img/icons/icon-192.png'),
+                'sizes': '192x192',
+                'type': 'image/png',
+                'purpose': 'any',
+            },
+            {
+                'src': static('img/icons/icon-512.png'),
+                'sizes': '512x512',
+                'type': 'image/png',
+                'purpose': 'any',
+            },
+            {
+                'src': static('img/icons/icon-maskable-512.png'),
+                'sizes': '512x512',
+                'type': 'image/png',
+                'purpose': 'maskable',
+            },
+        ],
+        'shortcuts': [
+            {'name': 'All Products', 'url': '/products/'},
+            {'name': 'Categories', 'url': '/categories/'},
+            {'name': 'Shopping Cart', 'url': '/cart/'},
+            {'name': 'Track Order', 'url': '/orders/track/'},
+        ],
+    }
+    return HttpResponse(json.dumps(manifest), content_type='application/manifest+json')
+
+
+def service_worker_js(request):
+    sw_code = f"""
+const CACHE_NAME = 'piyush-elec-v1';
+const OFFLINE_URL = '/offline/';
+const PRECACHE_URLS = [
+  OFFLINE_URL,
+  '{static('css/theme.css')}',
+  '{static('js/app.js')}',
+  '{static('img/logo.svg')}',
+  '{static('img/icons/icon-192.png')}',
+  '{static('img/icons/icon-512.png')}'
+];
+
+self.addEventListener('install', (event) => {{
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+  );
+}});
+
+self.addEventListener('activate', (event) => {{
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+}});
+
+self.addEventListener('fetch', (event) => {{
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Never cache dynamic admin/cart/account/checkout/API responses
+  if (/^\\/(manage|admin|cart|orders|accounts|api)\\//.test(url.pathname)) {{
+    return;
+  }}
+
+  // Cache-first for static assets
+  if (url.pathname.startsWith('/static/')) {{
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((res) => {{
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+        return res;
+      }}))
+    );
+    return;
+  }}
+
+  // Network-first for HTML pages with offline fallback
+  event.respondWith(
+    fetch(req).catch(() => caches.match(req).then((m) => m || caches.match(OFFLINE_URL)))
+  );
+}});
+"""
+    resp = HttpResponse(sw_code.strip(), content_type='application/javascript')
+    resp['Service-Worker-Allowed'] = '/'
+    resp['Cache-Control'] = 'no-cache'
+    return resp
+
+
+def offline_page(request):
+    return render(request, 'storefront/offline.html')
 
 
 def custom_404(request, exception):

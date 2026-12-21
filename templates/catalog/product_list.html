@@ -33,10 +33,23 @@
     </form>
   </div>
 
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <button class="btn btn-pe-outline btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#peFilterDrawer">
+      <i class="bi bi-funnel me-1"></i>Filters
+    </button>
+    <div class="d-none d-lg-block"></div>
+  </div>
+
   <div class="row g-4">
-    <!-- Filter Sidebar -->
+    <!-- Filter Sidebar (Offcanvas drawer on mobile, sticky sidebar on desktop) -->
     <aside class="col-lg-3">
-      <div class="pe-card p-3 sticky-top" style="top:128px; z-index:10;">
+      <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="peFilterDrawer" aria-labelledby="peFilterDrawerLabel">
+        <div class="offcanvas-header border-bottom">
+          <h6 class="offcanvas-title fw-bold" id="peFilterDrawerLabel"><i class="bi bi-funnel text-info me-2"></i>Filters</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#peFilterDrawer"></button>
+        </div>
+        <div class="offcanvas-body p-lg-0">
+      <div class="pe-card p-3 sticky-top w-100" style="top:128px; z-index:10;">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="fw-bold text-white mb-0"><i class="bi bi-funnel text-info me-2"></i>Filters</h6>
           <a href="{% url 'catalog:product_list' %}" class="small text-secondary">Reset</a>
@@ -110,6 +123,8 @@
 
           <button type="submit" class="btn btn-pe-primary btn-sm w-100">Apply Filters</button>
         </form>
+      </div>
+        </div>
       </div>
     </aside>
 

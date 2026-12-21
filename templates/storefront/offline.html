@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Offline | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="pe-card p-5 mx-auto" style="max-width:480px;">
+    <i class="bi bi-wifi-off display-3 text-info mb-3 d-block"></i>
+    <h1 class="h4 fw-bold mb-2">You Are Offline</h1>
+    <p class="small text-secondary mb-4">Please check your internet connection to browse live products, prices, and orders at {{ site_settings.brand_name }}.</p>
+    <button onclick="window.location.reload()" class="btn btn-pe-primary">Try Again</button>
+  </div>
+</div>
+{% endblock %}

@@ -155,6 +155,15 @@ class Product(models.Model):
         return 'In Stock'
 
     @property
+    def effective_gst_rate(self):
+        return self.gst_rate if self.gst_rate is not None else Decimal('14.00')
+
+    @property
+    def price_with_gst(self):
+        rate = self.effective_gst_rate
+        return (self.price * (Decimal('1') + rate / Decimal('100'))).quantize(Decimal('0.01'))
+
+    @property
     def display_image_url(self):
         if self.image:
             return self.image.url

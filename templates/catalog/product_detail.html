@@ -23,6 +23,8 @@
 </script>
 {% endblock %}
 
+{% block whatsapp_fab_class %}has-sticky-buy{% endblock %}
+
 {% block content %}
 <div class="container py-4">
   <nav aria-label="breadcrumb" class="mb-3">
@@ -86,7 +88,7 @@
         </div>
         <p class="small text-secondary mb-3">
           {% if site_settings.gst_enabled %}
-            Prices shown before GST ({{ site_settings.gst_rate }}% GST calculated at checkout based on delivery state).
+            + <strong>{{ product.effective_gst_rate|floatformat:0 }}% GST</strong> (Price incl. GST: <strong class="text-primary">₹{{ product.price_with_gst|floatformat:2 }}</strong> — calculated automatically at checkout).
           {% else %}
             Prices shown in INR (GST billing can be enabled in Admin settings when required).
           {% endif %}
@@ -258,4 +260,24 @@
   </section>
   {% endif %}
 </div>
+
+{% if product.in_stock %}
+<!-- Sticky Mobile Buy Bar (<768px) -->
+<div class="pe-sticky-buy d-md-none no-print">
+  <div class="d-flex align-items-center gap-2">
+    <div class="flex-shrink-0">
+      <div class="fw-bold text-primary lh-1" style="font-size:1.05rem;">₹{{ product.price|floatformat:0 }}</div>
+      {% if site_settings.gst_enabled %}
+        <div class="text-secondary" style="font-size:0.64rem;">+{{ product.effective_gst_rate|floatformat:0 }}% GST</div>
+      {% endif %}
+    </div>
+    <form action="{% url 'cart:add' product.id %}" method="post" class="js-add-to-cart d-flex gap-2 flex-grow-1 m-0">
+      {% csrf_token %}
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit" class="btn btn-pe-outline btn-sm flex-grow-1 py-2">Add to Cart</button>
+      <button type="submit" name="buy_now" value="1" class="btn btn-pe-primary btn-sm flex-grow-1 py-2">Buy Now</button>
+    </form>
+  </div>
+</div>
+{% endif %}
 {% endblock %}

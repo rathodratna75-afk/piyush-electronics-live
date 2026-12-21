@@ -18,6 +18,10 @@ services:
         value: "+91 9284916868"
       - key: BUSINESS_WHATSAPP
         value: "919284916868"
+      - key: BUSINESS_GST_ENABLED
+        value: "True"
+      - key: BUSINESS_GST_RATE
+        value: "14"
       - key: DATABASE_URL
         fromDatabase:
           name: piyush-electronics-db

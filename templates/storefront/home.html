@@ -22,7 +22,7 @@
       </p>
       <div class="d-flex flex-wrap gap-3">
         <a href="{% if banner %}{{ banner.cta_url }}{% else %}{% url 'catalog:product_list' %}{% endif %}" class="btn btn-pe-primary btn-lg">
-          <i class="bi bi-cpu me-2"></i>{% if banner %}{{ banner.cta_label }}{% else %}Browse {{ total_products }}+ Products{% endif %}
+          <i class="bi bi-cpu me-2"></i>{% if total_products %}Browse {{ total_products }} Products{% elif banner %}{{ banner.cta_label }}{% else %}Browse Catalogue{% endif %}
         </a>
         <a href="{% url 'catalog:categories' %}" class="btn btn-pe-outline btn-lg">
           Shop by Category
